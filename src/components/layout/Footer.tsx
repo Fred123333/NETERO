@@ -102,7 +102,7 @@ function FooterInner() {
 
       <div className="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
         <div>© 2025 NETERO Technologies Inc. Tous droits réservés.</div>
-        <div className="flex items-center gap-space-lg">
+        <div className="flex flex-wrap items-center justify-center gap-space-md sm:gap-space-lg">
           <Link
             href="/conditions-utilisation"
             aria-current={pathname === "/conditions-utilisation" ? "page" : undefined}

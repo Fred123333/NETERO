@@ -120,10 +120,10 @@ export function CataloguePage() {
             </p>
           </div>
 
-          <div className="shrink-0 self-start rounded-xl border border-outline-variant/40 bg-surface-container px-5 py-3 lg:self-center">
-            <div className="flex items-center divide-x divide-outline-variant/40">
+          <div className="w-full shrink-0 self-start rounded-xl border border-outline-variant/40 bg-surface-container px-3 py-3 sm:px-5 lg:w-auto lg:self-center">
+            <div className="grid grid-cols-3 items-center divide-x divide-outline-variant/40">
               {stats.map((stat, index) => (
-                <div key={stat.label} className={cn("px-5", index === 0 && "pl-0", index === 2 && "pr-0")}>
+                <div key={stat.label} className={cn("px-2 sm:px-5", index === 0 && "pl-0", index === 2 && "pr-0")}>
                   <div
                     className={cn(
                       "text-[20px] font-bold leading-6",
@@ -132,7 +132,7 @@ export function CataloguePage() {
                   >
                     {stat.value}
                   </div>
-                  <div className="mt-0.5 whitespace-nowrap text-[11px] text-on-surface-variant">
+                  <div className="mt-0.5 text-[10px] leading-tight text-on-surface-variant sm:text-[11px]">
                     {stat.label}
                   </div>
                 </div>
@@ -162,15 +162,15 @@ export function CataloguePage() {
               </kbd>
             </div>
 
-            <div className="flex items-center gap-space-md">
+            <div className="flex flex-wrap items-center gap-space-sm sm:gap-space-md">
               <span className="whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.08em] text-on-surface-variant">
                 Trier par:
               </span>
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <select
                   value={sort}
                   onChange={(event) => setSort(event.target.value as SortValue)}
-                  className="h-12 w-43 cursor-pointer appearance-none rounded-lg border border-outline-variant/40 bg-surface-container-lowest pl-4 pr-10 text-[14px] text-on-surface outline-none transition-colors focus:border-primary-container"
+                  className="h-12 w-full cursor-pointer appearance-none rounded-lg border border-outline-variant/40 bg-surface-container-lowest pl-4 pr-10 text-[14px] text-on-surface outline-none transition-colors focus:border-primary-container sm:w-43"
                 >
                   {sortOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -282,7 +282,7 @@ export function CataloguePage() {
             <span className="font-medium text-on-surface">{resultsTotal}</span> résultats
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
             <button
               type="button"
               aria-label="Page précédente"

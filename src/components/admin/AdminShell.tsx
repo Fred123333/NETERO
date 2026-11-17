@@ -26,6 +26,7 @@ import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import { adminUsers } from "@/lib/data/admin";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 const nav = [
   { label: "Vue d'ensemble", href: "/admin", icon: LayoutDashboard },
@@ -119,14 +120,13 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
             <ShieldCheck size={12} className="text-on-surface-variant/70" />
           </div>
         </div>
-        <Link
-          href="/"
-          onClick={onNavigate}
+        <LogoutButton
+          onDone={onNavigate}
           className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-on-surface-variant transition-colors hover:bg-white/[0.04] hover:text-on-surface"
         >
           <LogOut size={15} />
           Déconnexion
-        </Link>
+        </LogoutButton>
       </div>
     </div>
   );

@@ -1,5 +1,4 @@
 import { Network, Brain, BadgeCheck, ArrowRight } from "lucide-react";
-import { SectionBadge } from "@/components/shared/SectionBadge";
 
 const pillars = [
   {

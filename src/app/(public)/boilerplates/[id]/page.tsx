@@ -144,7 +144,7 @@ async function BoilerplateDetail({
               <div className="min-w-0">
                 <TabsContent value="apercu" className="mt-0 flex flex-col gap-space-lg">
                   <div className="flex flex-col gap-space-md">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                         Fonctionnalités Incluses
                       </h2>
@@ -176,7 +176,7 @@ async function BoilerplateDetail({
                   </div>
 
                   <div className="flex flex-col gap-space-sm">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                         Structure de Code du Projet
                       </h2>
@@ -220,10 +220,10 @@ async function BoilerplateDetail({
                       Architecture Fluctuation & Edge Streaming
                     </h3>
                     <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      Le flux d'inférence s'exécute directement sur l'Edge Runtime de
+                      Le flux d&apos;inférence s&apos;exécute directement sur l&apos;Edge Runtime de
                       Next.js pour réduire la latence réseau à moins de 15ms. Les jetons
                       consommés sont décomptés de façon asynchrone par un job worker afin
-                      de ne jamais bloquer la réponse de l'utilisateur.
+                      de ne jamais bloquer la réponse de l&apos;utilisateur.
                     </p>
                     <div className="p-space-sm bg-surface-container-lowest rounded-lg font-code text-code-snippet text-on-surface-variant whitespace-pre-wrap">
                       {`Client UI ──► Edge Route Handler ──► Anthropic/OpenAI API (SSE Stream)
@@ -239,7 +239,7 @@ async function BoilerplateDetail({
                     </h3>
                     <p className="font-body-md text-body-md text-on-surface-variant">
                       Une documentation exhaustive de 45 pages couvre la création des clés
-                      d'API Stripe, la configuration du DNS personnalisé et le déploiement
+                      d&apos;API Stripe, la configuration du DNS personnalisé et le déploiement
                       sur Vercel sans accroc.
                     </p>
                     <div className="flex items-center gap-space-sm pt-space-xs">
@@ -253,7 +253,7 @@ async function BoilerplateDetail({
 
                 <TabsContent value="changelog" className="mt-0">
                   <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm border border-outline-variant/20">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-headline-sm text-label-md font-bold text-on-surface">
                         Version 3.2.0
                       </span>

@@ -1,5 +1,3 @@
-import { SectionBadge } from "@/components/shared/SectionBadge";
-
 const steps = [
   {
     n: "01",
@@ -49,7 +47,7 @@ export function StepsSection() {
               <p className="font-body-md text-body-md text-on-surface-variant mt-space-sm">
                 {s.desc}
               </p>
-              <div className="mt-space-md p-space-sm bg-surface-container-high rounded-lg font-code text-code-snippet text-on-surface-variant">
+              <div className="mt-space-md p-space-sm bg-surface-container-high rounded-lg font-code text-code-snippet text-on-surface-variant overflow-x-auto break-words">
                 {s.code}
               </div>
             </div>

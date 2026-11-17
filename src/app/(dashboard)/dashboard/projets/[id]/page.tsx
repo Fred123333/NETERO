@@ -244,7 +244,7 @@ export default async function ProjetDetailPage({
               icon={<Folder size={18} />}
             />
             <div className="p-5">
-              <div className="rounded-lg border border-outline-variant/25 bg-surface-container-lowest p-3 font-code text-[11px]">
+              <div className="overflow-x-auto rounded-lg border border-outline-variant/25 bg-surface-container-lowest p-3 font-code text-[11px]">
                 {files.map((f, i) => (
                   <div
                     key={`${f.name}-${i}`}

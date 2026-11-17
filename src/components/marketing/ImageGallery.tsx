@@ -26,7 +26,7 @@ export function ImageGallery({ items }: { items: GalleryItem[] }) {
         </div>
         {/* Overlay caption */}
         <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent flex items-end p-space-md pointer-events-none">
-          <div className="flex items-center justify-between w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-space-sm">
               <span className="w-2 h-2 rounded-full bg-[#FFD700] animate-pulse" />
               <span className="font-label-md text-label-md text-on-surface font-medium">

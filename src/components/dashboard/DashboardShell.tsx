@@ -18,12 +18,24 @@ import {
   X,
   Search,
   Zap,
+  ShieldCheck,
   Bell,
   ChevronDown,
   User as UserIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { LogoutButton } from "@/components/auth/LogoutButton";
+import { Avatar } from "@/components/dashboard/Avatar";
+
+export interface DashboardUser {
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  plan: string;
+  credits: number;
+  role: string;
+}
 
 const nav = [
   { label: "Accueil", href: "/dashboard", icon: Home },
@@ -70,9 +82,11 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
 
 function SidebarContent({
   pathname,
+  user,
   onNavigate,
 }: {
   pathname: string;
+  user: DashboardUser;
   onNavigate?: () => void;
 }) {
   const isCli = pathname.startsWith("/dashboard/cli");
@@ -97,10 +111,10 @@ function SidebarContent({
       <div className="px-4 pt-4 pb-2">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-[11px] font-semibold uppercase tracking-wide text-[#FFD700]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#FFD700]" />
-          Pro All-Access
+          {user.plan}
         </div>
         <div className="mt-2 font-body-sm text-[12px] text-on-surface-variant">
-          CLI v2.4 connecté
+          {user.credits} crédits disponibles
         </div>
       </div>
 
@@ -109,6 +123,16 @@ function SidebarContent({
       </div>
 
       <div className="border-t border-outline-variant/20 p-3">
+        {user.role === "admin" && (
+          <Link
+            href="/admin"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-[#FFD700] transition-colors hover:bg-surface-container-high"
+          >
+            <ShieldCheck size={16} />
+            Administration
+          </Link>
+        )}
         <Link
           href="/dashboard/cli"
           onClick={onNavigate}
@@ -123,25 +147,27 @@ function SidebarContent({
           <Zap size={16} />
           API &amp; CLI v2.4
         </Link>
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-[#FFD700] cursor-pointer"
+        <LogoutButton
+          onDone={onNavigate}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-[#FFD700]"
         >
           <LogOut size={16} />
           Déconnexion
-        </Link>
+        </LogoutButton>
 
         <div className="mt-2 flex items-center gap-3 rounded-xl bg-surface-container px-3 py-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFD700]/15 text-[#FFD700]">
-            <UserIcon size={18} />
-          </div>
+          <Avatar
+            name={user.name}
+            email={user.email}
+            url={user.avatarUrl}
+            className="h-9 w-9 text-[12px]"
+          />
           <div className="min-w-0">
             <div className="truncate font-label-md text-label-md font-semibold text-on-surface">
-              Alexandre Dupont
+              {user.name}
             </div>
             <div className="truncate font-body-sm text-[11px] text-on-surface-variant">
-              pro All-Access
+              {user.plan}
             </div>
           </div>
         </div>
@@ -150,7 +176,15 @@ function SidebarContent({
   );
 }
 
-function Topbar({ onOpenMenu, pathname }: { onOpenMenu: () => void; pathname: string }) {
+function Topbar({
+  onOpenMenu,
+  pathname,
+  user,
+}: {
+  onOpenMenu: () => void;
+  pathname: string;
+  user: DashboardUser;
+}) {
   const active = nav.find((n) =>
     n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href)
   );
@@ -196,7 +230,7 @@ function Topbar({ onOpenMenu, pathname }: { onOpenMenu: () => void; pathname: st
         <div className="ml-auto md:ml-0 flex items-center gap-2">
           <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FFD700]/25 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-[#FFD700]">
             <Zap size={14} />
-            85/100
+            {user.credits}
           </div>
           <button
             type="button"
@@ -211,15 +245,18 @@ function Topbar({ onOpenMenu, pathname }: { onOpenMenu: () => void; pathname: st
             href="/dashboard/compte"
             className="flex items-center gap-2 rounded-full border border-outline-variant/30 bg-surface-container px-1.5 py-1.5 pr-2.5 transition-colors hover:bg-surface-container-high cursor-pointer"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFD700]/15 text-[#FFD700]">
-              <UserIcon size={16} />
-            </span>
+            <Avatar
+              name={user.name}
+              email={user.email}
+              url={user.avatarUrl}
+              className="h-7 w-7 text-[10px]"
+            />
             <span className="hidden xl:block text-left">
               <span className="block font-label-sm text-[12px] font-semibold leading-tight text-on-surface">
-                Alexandre Dupont
+                {user.name}
               </span>
               <span className="block font-body-sm text-[10px] leading-tight text-on-surface-variant">
-                Pro All-Access
+                {user.plan}
               </span>
             </span>
             <ChevronDown size={14} className="hidden xl:block text-on-surface-variant" />
@@ -230,14 +267,20 @@ function Topbar({ onOpenMenu, pathname }: { onOpenMenu: () => void; pathname: st
   );
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  user,
+}: {
+  children: React.ReactNode;
+  user: DashboardUser;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-outline-variant/20 bg-surface-container-lowest lg:block">
-        <SidebarContent pathname={pathname} />
+        <SidebarContent pathname={pathname} user={user} />
       </aside>
 
       {open && (
@@ -256,13 +299,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               <X size={18} />
             </button>
-            <SidebarContent pathname={pathname} onNavigate={() => setOpen(false)} />
+            <SidebarContent pathname={pathname} user={user} onNavigate={() => setOpen(false)} />
           </aside>
         </div>
       )}
 
       <div className="lg:pl-64">
-        <Topbar onOpenMenu={() => setOpen(true)} pathname={pathname} />
+        <Topbar onOpenMenu={() => setOpen(true)} pathname={pathname} user={user} />
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>

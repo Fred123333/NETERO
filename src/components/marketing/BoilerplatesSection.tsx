@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MoveRight } from "lucide-react";
-import { SectionBadge } from "@/components/shared/SectionBadge";
 import { BoilerplateCard } from "@/components/shared/BoilerplateCard";
 import { boilerplates } from "@/lib/data/boilerplates";
 

@@ -28,8 +28,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         : document.documentElement.classList.contains("light")
           ? "light"
           : "dark";
-    setTheme(initial);
     applyTheme(initial);
+    queueMicrotask(() => setTheme(initial));
   }, []);
 
   function toggle() {

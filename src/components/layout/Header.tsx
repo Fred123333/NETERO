@@ -20,7 +20,7 @@ function HeaderNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden md:flex items-center justify-center gap-space-xs">
+    <nav className="hidden lg:flex items-center justify-center gap-space-xs">
       {nav.map((item) => {
         const active = pathname === item.href;
         return (
@@ -59,7 +59,7 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden border-t border-outline-variant/30 px-gutter py-space-md flex flex-col gap-space-xs">
+    <nav className="lg:hidden border-t border-outline-variant/30 px-gutter py-space-md flex flex-col gap-space-xs">
       {nav.map((item) => {
         const active = pathname === item.href;
         return (
@@ -86,6 +86,13 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
       >
         Connexion
       </Link>
+      <Link
+        href="/inscription"
+        onClick={onNavigate}
+        className="mt-space-xs inline-flex items-center justify-center px-space-md py-space-sm rounded-lg font-label-md text-label-md font-semibold text-on-primary-container bg-primary-container hover:bg-primary-fixed-dim transition-all duration-300 active:scale-95"
+      >
+        Commencer
+      </Link>
     </nav>
   );
 }
@@ -97,7 +104,7 @@ export function Header() {
     // Le wrapper laisse un espace avec le haut de l'écran (top-4 / md:top-5)
     <header className="fixed top-4 md:top-5 inset-x-0 z-50 px-4 md:px-6 pointer-events-none">
       <div className="pointer-events-auto relative max-w-7xl mx-auto overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-        <div className="h-16 px-gutter grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-space-md">
+        <div className="h-16 px-gutter grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-space-md">
           {/* Logo */}
           <div className="flex items-center shrink-0">
             <Link href="/" className="flex items-center gap-space-sm">
@@ -116,7 +123,7 @@ export function Header() {
           </div>
 
           {/* Navigation centrée */}
-          <Suspense fallback={<div className="hidden md:block h-10 w-72" />}>
+          <Suspense fallback={<div className="hidden lg:block h-10 w-72" />}>
             <HeaderNav />
           </Suspense>
 
@@ -131,7 +138,7 @@ export function Header() {
             </Link>
             <Link
               href="/inscription"
-              className="inline-flex items-center px-space-md py-space-sm font-label-md text-label-md font-semibold text-on-primary-container bg-primary-container hover:bg-primary-fixed-dim rounded-xl transition-all duration-300 cursor-pointer hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              className="hidden lg:inline-flex items-center px-space-md py-space-sm font-label-md text-label-md font-semibold text-on-primary-container bg-primary-container hover:bg-primary-fixed-dim rounded-xl transition-all duration-300 cursor-pointer hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
             >
               Commencer
             </Link>
@@ -143,7 +150,7 @@ export function Header() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={mobileOpen}
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>

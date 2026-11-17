@@ -1,27 +1,56 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Mail, ArrowRight } from "lucide-react";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { getSafeRedirect } from "@/lib/redirects";
 import { PasswordInput } from "./PasswordInput";
 import { SocialButtons } from "./SocialButtons";
 
-export function LoginForm() {
+export function LoginForm({ oauthError = false }: { oauthError?: boolean }) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(
+    oauthError ? "La connexion via le fournisseur a échoué. Réessayez." : null
+  );
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setError(null);
+    setPending(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await response.json()) as { error?: string; redirectTo?: string };
+
+      if (!response.ok) {
+        setError(data.error ?? authErrorMessage());
+        return;
+      }
+
+      const fallback = data.redirectTo ?? "/dashboard";
+      router.replace(getSafeRedirect(window.location.search, fallback));
+      router.refresh();
+    } catch {
+      setError(authErrorMessage());
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <div className="w-full max-w-md">
-      <div className="p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
+      <div className="p-6 sm:p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
         <div className="text-center mb-space-lg">
-          <h1 className="font-headline-lg text-headline-lg font-bold text-on-surface whitespace-nowrap">
+          <h1 className="font-headline-md text-headline-md font-bold text-balance text-on-surface sm:font-headline-lg sm:text-headline-lg">
             Heureux de vous <span className="text-[#FFD700]">revoir !</span>
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-2">
@@ -29,9 +58,9 @@ export function LoginForm() {
           </p>
         </div>
 
-        {submitted && (
-          <div className="mb-space-md p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-body-sm">
-            Connexion simulée avec succès (démo frontend).
+        {error && (
+          <div className="mb-space-md p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-body-sm">
+            {error}
           </div>
         )}
 
@@ -67,16 +96,20 @@ export function LoginForm() {
           />
 
           <div className="flex justify-end">
-            <Link href="#" className="text-label-sm text-[#FFD700] hover:underline">
+            <Link
+              href="/mot-de-passe-oublie"
+              className="text-label-sm text-[#FFD700] hover:underline"
+            >
               Mot de passe oublié ?
             </Link>
           </div>
 
           <button
             type="submit"
-            className="w-full h-11 rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]"
+            disabled={pending}
+            className="w-full h-11 rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Se connecter
+            {pending ? "Connexion…" : "Se connecter"}
             <ArrowRight size={16} />
           </button>
         </form>
@@ -86,7 +119,7 @@ export function LoginForm() {
         <div className="mt-space-lg pt-space-md border-t border-outline-variant/30 text-center text-body-sm text-on-surface-variant">
           Pas encore de compte ?{" "}
           <Link href="/inscription" className="text-[#FFD700] font-semibold hover:underline">
-            S'inscrire
+            S&apos;inscrire
           </Link>
         </div>
       </div>

@@ -1,30 +1,76 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { User, Mail, ArrowRight } from "lucide-react";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { getSafeRedirect } from "@/lib/redirects";
 import { PasswordInput } from "./PasswordInput";
 import { SocialButtons } from "./SocialButtons";
 
 export function RegisterForm() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setError(null);
+    setNotice(null);
+
+    if (password !== confirm) {
+      setError("Les mots de passe ne correspondent pas.");
+      return;
+    }
+
+    setPending(true);
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName: name, email, password }),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        redirectTo?: string;
+        requiresEmailConfirmation?: boolean;
+      };
+
+      if (!response.ok) {
+        setError(data.error ?? authErrorMessage());
+        return;
+      }
+
+      if (data.requiresEmailConfirmation) {
+        setNotice(
+          "Compte créé. Consultez votre boîte email pour confirmer votre adresse avant de vous connecter."
+        );
+        return;
+      }
+
+      const fallback = data.redirectTo ?? "/dashboard";
+      router.replace(getSafeRedirect(window.location.search, fallback));
+      router.refresh();
+    } catch {
+      setError(authErrorMessage());
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <div className="w-full max-w-md">
-      <div className="p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
+      <div className="p-6 sm:p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
         <div className="text-center mb-space-lg">
-          <h1 className="font-headline-lg text-headline-lg font-bold text-on-surface whitespace-nowrap">
+          <h1 className="font-headline-md text-headline-md font-bold text-balance text-on-surface sm:font-headline-lg sm:text-headline-lg">
             Créez votre <span className="text-[#FFD700]">compte</span>
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-2">
@@ -32,9 +78,14 @@ export function RegisterForm() {
           </p>
         </div>
 
-        {submitted && (
+        {error && (
+          <div className="mb-space-md p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-body-sm">
+            {error}
+          </div>
+        )}
+        {notice && (
           <div className="mb-space-md p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-body-sm">
-            Inscription simulée avec succès (démo frontend).
+            {notice}
           </div>
         )}
 
@@ -108,7 +159,7 @@ export function RegisterForm() {
               className="mt-0.5 accent-[#FFD700] w-4 h-4 rounded"
             />
             <span>
-              J'accepte les{" "}
+              J&apos;accepte les{" "}
               <Link href="#" className="text-[#FFD700] hover:underline">
                 conditions générales
               </Link>{" "}
@@ -122,9 +173,10 @@ export function RegisterForm() {
 
           <button
             type="submit"
-            className="w-full h-11 rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]"
+            disabled={pending}
+            className="w-full h-11 rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Créer mon compte
+            {pending ? "Création…" : "Créer mon compte"}
             <ArrowRight size={16} />
           </button>
         </form>

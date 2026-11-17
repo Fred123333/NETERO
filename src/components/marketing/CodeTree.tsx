@@ -54,7 +54,8 @@ export function CodeTree() {
                 {l.name}
               </span>
               <span className="ml-2 text-on-surface-variant text-[11px]">
-                // {l.comment}
+                {"// "}
+                {l.comment}
               </span>
             </div>
           );

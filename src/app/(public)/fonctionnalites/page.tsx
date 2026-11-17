@@ -105,7 +105,7 @@ export default function FonctionnalitesPage() {
             <span className="text-[#FFD700]">expédier vite.</span>
           </h1>
           <p className="mt-space-lg font-body-lg text-body-lg text-secondary-fixed-dim max-w-2xl mx-auto text-balance">
-            Une plateforme complète qui réunit l'architecture Next.js 15, la
+            Une plateforme complète qui réunit l&apos;architecture Next.js 15, la
             sécurité entreprise et un agent IA spécialisé dans la génération de
             code production-ready.
           </p>
@@ -182,7 +182,8 @@ export default function FonctionnalitesPage() {
             </h2>
           </div>
           <div className="rounded-2xl bg-surface-container border border-outline-variant/20 overflow-hidden">
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-sm">
               <thead>
                 <tr className="bg-surface-container-high">
                   <th className="text-left px-space-md py-space-sm font-label-md text-label-md text-on-surface">
@@ -232,7 +233,8 @@ export default function FonctionnalitesPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </div>
       </section>

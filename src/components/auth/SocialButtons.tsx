@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirect, OAUTH_NEXT_COOKIE } from "@/lib/redirects";
+
 function GoogleIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" width="16" height="16" fill="none">
@@ -20,6 +24,36 @@ function GithubIcon() {
 }
 
 export function SocialButtons() {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<"google" | "github" | null>(null);
+
+  async function signIn(provider: "google" | "github") {
+    setError(null);
+    setPending(provider);
+
+    const supabase = createClient();
+    const next = getSafeRedirect(window.location.search);
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_SITE_URL?.trim() || window.location.origin
+    ).replace(/\/+$/, "");
+    const redirectTo = `${baseUrl}/auth/callback`;
+
+    document.cookie = `${OAUTH_NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo },
+    });
+
+    if (oauthError) {
+      setError(
+        provider === "google"
+          ? "Connexion Google impossible. Réessayez."
+          : "Connexion GitHub impossible. Réessayez."
+      );
+      setPending(null);
+    }
+  }
+
   return (
     <>
       <div className="flex items-center gap-3 my-space-md">
@@ -30,20 +64,30 @@ export function SocialButtons() {
         <div className="flex-1 h-px bg-outline-variant/40" />
       </div>
 
+      {error && (
+        <div className="mb-space-sm p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-body-sm">
+          {error}
+        </div>
+      )}
+
       <div className="flex flex-col gap-space-sm">
         <button
           type="button"
-          className="h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/40 hover:bg-surface-container-high text-on-surface font-label-md font-medium flex items-center justify-center gap-2 transition-colors"
+          onClick={() => signIn("google")}
+          disabled={pending !== null}
+          className="h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/40 hover:bg-surface-container-high text-on-surface font-label-md font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <GoogleIcon />
-          Google
+          {pending === "google" ? "Redirection…" : "Google"}
         </button>
         <button
           type="button"
-          className="h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/40 hover:bg-surface-container-high text-on-surface font-label-md font-medium flex items-center justify-center gap-2 transition-colors"
+          onClick={() => signIn("github")}
+          disabled={pending !== null}
+          className="h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/40 hover:bg-surface-container-high text-on-surface font-label-md font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <GithubIcon />
-          GitHub
+          {pending === "github" ? "Redirection…" : "GitHub"}
         </button>
       </div>
     </>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,73 +20,9 @@ import {
   Cpu,
 } from "lucide-react";
 import { CopyButton } from "@/components/shared/CopyButton";
-
-const stats = [
-  {
-    label: "Projets créés",
-    value: "07",
-    hint: "+2 ce mois-ci",
-    icon: FolderKanban,
-    accent: false,
-  },
-  {
-    label: "Boilerplates acquis",
-    value: "12",
-    hint: "Dernier téléchargé v2_14",
-    icon: Layers,
-    accent: false,
-  },
-  {
-    label: "Favoris épinglés",
-    value: "05",
-    hint: "Prêts au déploiement",
-    icon: Star,
-    accent: false,
-  },
-  {
-    label: "Crédits IA",
-    value: "85",
-    hint: "sur 100 restants",
-    icon: Zap,
-    accent: true,
-  },
-];
-
-const projects = [
-  {
-    name: "pulse-ai-copilot",
-    version: "v1.4",
-    stack: "Next.js 15 • Supabase • OpenAI • Tailwind",
-    status: "Déployé Vercel",
-    tone: "success" as const,
-    commit: "il y a 8 min",
-    icon: Sparkles,
-  },
-  {
-    name: "nexus-commerce",
-    version: "v2.0",
-    stack: "Next.js 14 • Stripe • Prisma • PostgreSQL",
-    status: "En cours d'IA",
-    tone: "warning" as const,
-    commit: "il y a 2 h",
-    icon: Boxes,
-  },
-  {
-    name: "argos-b2b-portal",
-    version: "v0.9",
-    stack: "Next.js App Router • Clerk Auth • tRPC",
-    status: "Local CLI Staging",
-    tone: "info" as const,
-    commit: "hier",
-    icon: ShieldCheck,
-  },
-];
-
-const quota = [
-  { label: "Génération de composants", credits: 9, color: "bg-[#FFD700]" },
-  { label: "Architectures backend Prisma", credits: 5, color: "bg-[#E9C400]" },
-  { label: "Audit sécurité & TypeScript", credits: 2, color: "bg-[#B89800]" },
-];
+import { getCurrentProfile, can } from "@/lib/auth";
+import { getUserProjects } from "@/lib/data/user";
+import { displayName, formatDate, planLabel } from "@/lib/format";
 
 const pipeline = [
   {
@@ -144,7 +81,62 @@ const toneClasses: Record<string, string> = {
   info: "bg-sky-500/10 text-sky-400 border-sky-500/25",
 };
 
-export default function DashboardPage() {
+export const instant = false;
+
+export default async function DashboardPage() {
+  await connection();
+  const profile = await getCurrentProfile();
+  const allProjects = await getUserProjects();
+  const projects = allProjects.slice(0, 3);
+  const credits = profile?.credits ?? 0;
+  const firstName = displayName(profile).split(" ")[0];
+  const allowed = can(profile, "view");
+
+  const stats = [
+    {
+      label: "Projets créés",
+      value: String(allProjects.length).padStart(2, "0"),
+      hint: "Dans votre workspace",
+      icon: FolderKanban,
+      accent: false,
+    },
+    {
+      label: "Plan actuel",
+      value: planLabel(profile?.plan),
+      hint: profile?.role === "admin" ? "Administrateur" : "Compte utilisateur",
+      icon: Layers,
+      accent: false,
+    },
+    {
+      label: "Membre depuis",
+      value: formatDate(profile?.created_at),
+      hint: formatDate(profile?.created_at),
+      icon: Star,
+      accent: false,
+    },
+    {
+      label: "Crédits IA",
+      value: String(credits),
+      hint: "Disponibles sur votre compte",
+      icon: Zap,
+      accent: true,
+    },
+  ];
+
+  if (!allowed) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-outline-variant/20 bg-surface-container p-8 text-center">
+        <ShieldCheck size={28} className="mx-auto text-[#FFD700]" />
+        <h1 className="mt-3 font-headline-md text-headline-md font-bold text-on-surface">
+          Accès en lecture non autorisé
+        </h1>
+        <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
+          Votre administrateur a désactivé la consultation de ce workspace.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* En-tête */}
@@ -154,12 +146,12 @@ export default function DashboardPage() {
             Workspace / Accueil
           </p>
           <h1 className="mt-1 font-headline-lg text-[28px] font-bold tracking-tight text-on-surface sm:text-headline-lg">
-            Bon retour, Alexandre
+            Bon retour, {firstName}
           </h1>
           <p className="mt-2 max-w-2xl font-body-md text-body-md text-on-surface-variant">
             Votre environnement de développement Next.js est synchronisé.{" "}
-            <span className="font-semibold text-on-surface">85 crédits</span> d&apos;orchestration
-            IA disponibles jusqu&apos;au 31 mai.
+            <span className="font-semibold text-on-surface">{credits} crédits</span> d&apos;orchestration
+            IA disponibles sur votre compte {planLabel(profile?.plan)}.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -209,12 +201,14 @@ export default function DashboardPage() {
               </div>
               <div className="mt-2 font-headline-lg text-3xl font-bold text-on-surface">
                 {s.value}
-                {s.accent && <span className="text-lg text-on-surface-variant">/100</span>}
               </div>
               <div className="mt-1 font-body-sm text-[11px] text-on-surface-variant">{s.hint}</div>
               {s.accent && (
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-container-highest">
-                  <div className="h-full w-[85%] rounded-full bg-[#FFD700]" />
+                  <div
+                    className="h-full rounded-full bg-[#FFD700]"
+                    style={{ width: `${Math.min(100, Math.max(0, credits))}%` }}
+                  />
                 </div>
               )}
             </div>
@@ -289,7 +283,7 @@ export default function DashboardPage() {
                 Derniers projets &amp; activités
               </h2>
               <p className="font-body-sm text-[12px] text-on-surface-variant">
-                3 projets actifs sur votre workspace
+                 {projects.length} projets récents dans votre workspace
               </p>
             </div>
             <Link
@@ -303,10 +297,15 @@ export default function DashboardPage() {
 
           <div className="divide-y divide-outline-variant/15">
             {projects.map((p) => {
-              const Icon = p.icon;
+              const Icon =
+                p.tone === "success"
+                  ? Sparkles
+                  : p.tone === "warning"
+                    ? Boxes
+                    : ShieldCheck;
               return (
                 <div
-                  key={p.name}
+                  key={p.id}
                   className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-container-high sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -323,7 +322,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
                       <div className="mt-0.5 truncate font-body-sm text-[11px] text-on-surface-variant">
-                        {p.stack}
+                        {p.stack.join(" • ") || p.category}
                       </div>
                     </div>
                   </div>
@@ -336,7 +335,7 @@ export default function DashboardPage() {
                     </span>
                     <span className="hidden items-center gap-1 font-body-sm text-[11px] text-on-surface-variant md:inline-flex">
                       <Clock size={12} />
-                      {p.commit}
+                      {formatDate(p.updatedAt)}
                     </span>
                     <Link
                       href="/dashboard/projets"
@@ -362,44 +361,46 @@ export default function DashboardPage() {
           <div className="p-5">
             <div className="flex items-end justify-between">
               <div className="font-headline-lg text-3xl font-bold text-on-surface">
-                85<span className="text-base text-on-surface-variant">/100</span>
+                {credits}
               </div>
-              <span className="font-body-sm text-[11px] text-on-surface-variant">restants</span>
+              <span className="font-body-sm text-[11px] text-on-surface-variant">disponibles</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-container-highest">
-              <div className="h-full w-[85%] rounded-full bg-gradient-to-r from-[#E9C400] to-[#FFD700]" />
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#E9C400] to-[#FFD700]"
+                style={{ width: `${Math.min(100, Math.max(0, credits))}%` }}
+              />
             </div>
 
-            <ul className="mt-5 space-y-3">
-              {quota.map((q) => (
-                <li key={q.label}>
-                  <div className="flex items-center justify-between font-body-sm text-[12px]">
-                    <span className="text-on-surface-variant">{q.label}</span>
-                    <span className="font-semibold text-on-surface">{q.credits} crédits</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-container-highest">
-                    <div
-                      className={`h-full rounded-full ${q.color}`}
-                      style={{ width: `${(q.credits / 16) * 100}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
+            <ul className="mt-5 space-y-3 font-body-sm text-[12px]">
+              <li className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Formule</span>
+                <span className="font-semibold text-on-surface">{planLabel(profile?.plan)}</span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Statut du compte</span>
+                <span className="font-semibold text-on-surface capitalize">{profile?.status ?? "actif"}</span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="text-on-surface-variant">Dernière mise à jour</span>
+                <span className="font-semibold text-on-surface">{formatDate(profile?.updated_at)}</span>
+              </li>
             </ul>
 
-            <div className="mt-5 flex items-center justify-between rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-3 py-2.5">
+            <Link
+              href="/dashboard/parametres"
+              className="mt-5 flex items-center justify-between rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-3 py-2.5 transition-colors hover:bg-surface-container-high"
+            >
               <div>
                 <div className="font-label-sm text-[11px] font-semibold text-on-surface">
-                  Recharge automatique
+                  Préférences du compte
                 </div>
                 <div className="font-body-sm text-[10px] text-on-surface-variant">
-                  Activée à &lt; 10 crédits
+                  Gérez votre profil et vos permissions
                 </div>
               </div>
-              <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-label-sm text-[10px] font-semibold text-emerald-400">
-                Active
-              </span>
-            </div>
+              <ArrowUpRight size={14} className="text-[#FFD700]" />
+            </Link>
           </div>
         </div>
       </div>

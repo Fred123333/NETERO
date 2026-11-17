@@ -21,7 +21,7 @@ const systemMetrics = [
 
 export function HeroTerminal() {
   return (
-    <div className="w-full max-w-5xl mt-14 bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden text-left relative">
+    <div className="hidden md:block w-full max-w-5xl mt-14 bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden text-left relative">
       {/* Terminal header */}
       <div className="px-space-md py-space-sm bg-surface-container-low flex items-center justify-between">
         <div className="flex items-center gap-2">

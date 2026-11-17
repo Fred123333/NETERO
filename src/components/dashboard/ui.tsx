@@ -98,7 +98,7 @@ export function PanelHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-outline-variant/20 px-5 py-4">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant/20 px-5 py-4">
       <div className="flex items-start gap-2.5">
         {icon && <span className="mt-0.5 text-[#FFD700]">{icon}</span>}
         <div>
@@ -131,7 +131,7 @@ export function StatTile({
       className={cn(
         "relative overflow-hidden rounded-2xl border p-4 sm:p-5",
         accent
-          ? "border-[#FFD700]/30 bg-gradient-to-br from-[#FFD700]/10 to-surface-container"
+          ? "border-[#FFD700]/30 bg-linear-to-br from-[#FFD700]/10 to-surface-container"
           : "border-outline-variant/20 bg-surface-container"
       )}
     >

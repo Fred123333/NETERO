@@ -1,5 +1,4 @@
 import { Zap, Database, Sparkles, Unlock } from "lucide-react";
-import { SectionBadge } from "@/components/shared/SectionBadge";
 
 const advantages = [
   {
