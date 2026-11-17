@@ -1,5 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { AdminUsersScreen } from "@/components/admin/screens/users";
+import { getAdminUsers } from "@/lib/data/admin-users";
+import { requireAdmin } from "@/lib/auth";
+
+export const instant = false;
 
 export const metadata = {
   title: "Utilisateurs — Administration NETERO",
@@ -10,9 +15,11 @@ async function UsersContent({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const params = await searchParams;
+  await connection();
+  await requireAdmin();
+  const [params, users] = await Promise.all([searchParams, getAdminUsers()]);
   const initialQuery = typeof params.q === "string" ? params.q : "";
-  return <AdminUsersScreen initialQuery={initialQuery} />;
+  return <AdminUsersScreen users={users} initialQuery={initialQuery} />;
 }
 
 function UsersFallback() {

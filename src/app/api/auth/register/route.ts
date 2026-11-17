@@ -35,9 +35,16 @@ export async function POST(request: NextRequest) {
   });
 
   if (error) {
+    const status =
+      typeof error.status === "number" && error.status >= 400 ? error.status : 400;
+
+    if (process.env.NODE_ENV !== "production") {
+      console.error("[api/auth/register]", status, error.code ?? "", error.message);
+    }
+
     return NextResponse.json(
-      { error: authErrorMessage(error.message) },
-      { status: 400 }
+      { error: authErrorMessage(error.message), code: error.code },
+      { status }
     );
   }
 

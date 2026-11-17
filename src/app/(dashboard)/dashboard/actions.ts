@@ -1,7 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { can, type Profiles } from "@/lib/auth";
+import {
+  can,
+  type Profiles,
+  type UserRole,
+  type UserStatus,
+} from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   emailSchema,
@@ -374,4 +379,53 @@ export async function updatePermissions(
 
   refreshWorkspace();
   return success("Permissions mises à jour.");
+}
+
+export async function setUserStatus(
+  userId: string,
+  status: UserStatus
+): Promise<ActionState> {
+  const ctx = await context();
+  if (!ctx) return failure("Votre session a expiré. Reconnectez-vous.");
+  if (ctx.profile?.role !== "admin") return failure("Accès réservé aux administrateurs.");
+
+  if (!["active", "suspended", "pending"].includes(status)) {
+    return failure("Statut invalide.");
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return failure("Utilisateur introuvable.");
+
+  const { error } = await ctx.supabase
+    .from("profiles")
+    .update({ status })
+    .eq("id", userId);
+
+  if (error) return failure(error.message);
+
+  refreshWorkspace();
+  return success(status === "suspended" ? "Compte suspendu." : "Compte réactivé.");
+}
+
+export async function setUserRole(
+  userId: string,
+  role: UserRole
+): Promise<ActionState> {
+  const ctx = await context();
+  if (!ctx) return failure("Votre session a expiré. Reconnectez-vous.");
+  if (ctx.profile?.role !== "admin") return failure("Accès réservé aux administrateurs.");
+
+  if (role !== "admin" && role !== "user") return failure("Rôle invalide.");
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return failure("Utilisateur introuvable.");
+  if (userId === ctx.user.id && role !== "admin") {
+    return failure("Vous ne pouvez pas retirer votre propre rôle administrateur.");
+  }
+
+  const { error } = await ctx.supabase
+    .from("profiles")
+    .update({ role })
+    .eq("id", userId);
+
+  if (error) return failure(error.message);
+
+  refreshWorkspace();
+  return success(role === "admin" ? "Rôle administrateur accordé." : "Rôle utilisateur rétabli.");
 }

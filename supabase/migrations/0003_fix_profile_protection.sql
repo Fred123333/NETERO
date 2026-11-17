@@ -22,3 +22,12 @@ begin
   return new;
 end;
 $$;
+
+-- ============================================================
+-- Accès admin en lecture aux projets de tous les utilisateurs
+-- (nécessaire pour la console d'administration)
+-- ============================================================
+drop policy if exists "projects_select_admin" on public.projects;
+create policy "projects_select_admin"
+on public.projects for select
+using (public.is_admin());

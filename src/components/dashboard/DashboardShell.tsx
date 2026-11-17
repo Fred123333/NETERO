@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { Avatar } from "@/components/dashboard/Avatar";
+import { UrlNotice } from "@/components/shared/UrlNotice";
+import { Toaster } from "@/components/ui/sonner";
 
 export interface DashboardUser {
   name: string;
@@ -279,6 +281,11 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
+      <Suspense fallback={null}>
+        <UrlNotice />
+      </Suspense>
+      <Toaster position="top-right" richColors />
+
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-outline-variant/20 bg-surface-container-lowest lg:block">
         <SidebarContent pathname={pathname} user={user} />
       </aside>

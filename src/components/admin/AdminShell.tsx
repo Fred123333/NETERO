@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,9 +24,15 @@ import {
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
-import { adminUsers } from "@/lib/data/admin";
+import { getInitials } from "@/lib/format";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { UrlNotice } from "@/components/shared/UrlNotice";
+
+export interface AdminIdentity {
+  name: string;
+  email: string;
+}
 
 const nav = [
   { label: "Vue d'ensemble", href: "/admin", icon: LayoutDashboard },
@@ -143,19 +149,14 @@ function SearchBox() {
     const pages = nav
       .filter((item) => item.label.toLowerCase().includes(normalized))
       .map((item) => ({ type: "Page", label: item.label, href: item.href, meta: "Navigation" }));
-    const users = adminUsers
-      .filter((user) =>
-        [user.name, user.email, user.plan, user.handle].some((value) =>
-          value.toLowerCase().includes(normalized)
-        )
-      )
-      .slice(0, 4)
-      .map((user) => ({
+    const users = [
+      {
         type: "Utilisateur",
-        label: user.name,
-        href: `/admin/utilisateurs/${user.id}`,
-        meta: user.email,
-      }));
+        label: `Rechercher « ${query.trim()} »`,
+        href: `/admin/utilisateurs?q=${encodeURIComponent(query.trim())}`,
+        meta: "Dans les comptes utilisateurs",
+      },
+    ];
     return [...users, ...pages].slice(0, 6);
   }, [query]);
 
@@ -216,7 +217,7 @@ function SearchBox() {
   );
 }
 
-function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIdentity }) {
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#171717]/95 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4">
@@ -259,11 +260,11 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
             className="flex items-center gap-2 rounded-full border border-white/10 bg-[#1C1B1B] py-1 pl-1 pr-2.5 transition-colors hover:border-white/20"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-300">
-              AP
+              {getInitials(admin.name, admin.email)}
             </span>
             <span className="hidden text-left sm:block">
-              <span className="block text-[10px] font-semibold leading-tight text-on-surface">Admin Principal</span>
-              <span className="block text-[9px] leading-tight text-on-surface-variant">admin@netero.dev</span>
+              <span className="block text-[10px] font-semibold leading-tight text-on-surface">{admin.name}</span>
+              <span className="block text-[9px] leading-tight text-on-surface-variant">{admin.email}</span>
             </span>
             <span className="hidden rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-emerald-300 md:block">
               Superadmin
@@ -276,12 +277,21 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   );
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  admin,
+}: {
+  children: React.ReactNode;
+  admin: AdminIdentity;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
     <div className="dark min-h-screen bg-[#171717] text-on-surface">
+      <Suspense fallback={null}>
+        <UrlNotice />
+      </Suspense>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/[0.06] lg:block">
         <SidebarContent pathname={pathname} />
       </aside>
@@ -309,7 +319,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="lg:pl-64">
-        <Topbar onOpenMenu={() => setOpen(true)} />
+        <Topbar onOpenMenu={() => setOpen(true)} admin={admin} />
         <main className="bg-[#171717] px-4 py-5">{children}</main>
       </div>
 

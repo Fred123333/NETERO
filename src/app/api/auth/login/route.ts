@@ -38,5 +38,13 @@ export async function POST(request: NextRequest) {
       .eq("id", data.user.id);
   }
 
-  return NextResponse.json({ redirectTo: "/dashboard" });
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  const base = profile?.role === "admin" ? "/admin" : "/dashboard";
+
+  return NextResponse.json({ redirectTo: `${base}?welcome=1` });
 }

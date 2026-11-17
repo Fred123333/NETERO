@@ -62,26 +62,30 @@ export async function updateSession(request: NextRequest) {
     return redirectWithSession(url, response);
   }
 
-  if (isAuthPage && claims) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    url.search = "";
-    return redirectWithSession(url, response);
-  }
+  const needsRole = (isAuthPage || pathname.startsWith("/admin")) && Boolean(claims?.sub);
 
-  if (pathname.startsWith("/admin") && claims?.sub) {
+  let isAdmin = false;
+  if (needsRole) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
-      .eq("id", claims.sub)
+      .eq("id", claims!.sub)
       .maybeSingle();
+    isAdmin = profile?.role === "admin";
+  }
 
-    if (profile?.role !== "admin") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/dashboard";
-      url.search = "";
-      return redirectWithSession(url, response);
-    }
+  if (isAuthPage && claims) {
+    const url = request.nextUrl.clone();
+    url.pathname = isAdmin ? "/admin" : "/dashboard";
+    url.search = "?welcome=1";
+    return redirectWithSession(url, response);
+  }
+
+  if (pathname.startsWith("/admin") && claims?.sub && !isAdmin) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "?denied=admin";
+    return redirectWithSession(url, response);
   }
 
   return response;
