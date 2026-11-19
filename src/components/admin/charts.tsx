@@ -18,11 +18,11 @@ import {
   YAxis,
 } from "recharts";
 
-const WHITE = "#FFFFFF";
+const WHITE = "var(--chart-line)";
 const EMERALD = "#10B981";
-const GRAY = "#8E9192";
-const DARK_GRAY = "#444748";
-const GRID = "#2A2A2A";
+const GRAY = "var(--chart-muted)";
+const DARK_GRAY = "var(--chart-muted)";
+const GRID = "var(--chart-grid)";
 
 interface TooltipEntry {
   name?: string | number;
@@ -44,7 +44,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-lg border border-white/10 bg-[#141414] px-3 py-2 shadow-xl">
+    <div className="rounded-lg border border-outline-variant/35 bg-surface-container-lowest px-3 py-2 shadow-xl">
       <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">
         {label}
       </p>
@@ -70,7 +70,7 @@ function ChartTooltip({
 }
 
 const axisProps = {
-  tick: { fill: "#9B9D9E", fontSize: 9 },
+  tick: { fill: "var(--chart-tick)", fontSize: 9 },
   axisLine: false,
   tickLine: false,
 };
@@ -132,7 +132,7 @@ export function SignupsChart({
         <YAxis {...axisProps} tickFormatter={numberFr} width={44} />
         <Tooltip
           content={<ChartTooltip formatter={(value) => value.toLocaleString("fr-FR")} />}
-          cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+          cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Area
           type="monotone"
@@ -142,7 +142,7 @@ export function SignupsChart({
           strokeWidth={2}
           fill="url(#fillWhiteSignups)"
           dot={false}
-          activeDot={{ r: 4, fill: WHITE, stroke: "#171717", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: WHITE, stroke: "var(--chart-surface)", strokeWidth: 2 }}
         />
         <Area
           type="monotone"
@@ -152,7 +152,7 @@ export function SignupsChart({
           strokeWidth={2}
           fill="url(#fillEmeraldSignups)"
           dot={false}
-          activeDot={{ r: 4, fill: EMERALD, stroke: "#171717", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: EMERALD, stroke: "var(--chart-surface)", strokeWidth: 2 }}
         />
       </AreaChart>
     </ChartFrame>
@@ -180,7 +180,7 @@ export function MrrChart({
         <YAxis {...axisProps} tickFormatter={euro} width={44} />
         <Tooltip
           content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} €`} />}
-          cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+          cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Area
           type="monotone"
@@ -190,7 +190,7 @@ export function MrrChart({
           strokeWidth={2}
           fill="url(#fillMrr)"
           dot={false}
-          activeDot={{ r: 4, fill: WHITE, stroke: "#171717", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: WHITE, stroke: "var(--chart-surface)", strokeWidth: 2 }}
         />
       </AreaChart>
     </ChartFrame>
@@ -226,9 +226,9 @@ export function RevenueVolumeChart({
               }
             />
           }
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(127,127,127,0.08)" }}
         />
-        <Bar dataKey="volume" name="Volume licences" fill="#3A3939" radius={[3, 3, 0, 0]} barSize={18} />
+        <Bar dataKey="volume" name="Volume licences" fill="var(--chart-muted)" radius={[3, 3, 0, 0]} barSize={18} />
         <Area
           type="monotone"
           dataKey="mrr"
@@ -237,7 +237,7 @@ export function RevenueVolumeChart({
           strokeWidth={2}
           fill="url(#fillRevenue)"
           dot={false}
-          activeDot={{ r: 4, fill: WHITE, stroke: "#171717", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: WHITE, stroke: "var(--chart-surface)", strokeWidth: 2 }}
         />
       </ComposedChart>
     </ChartFrame>
@@ -260,7 +260,7 @@ export function ClonesBarChart({
         <YAxis {...axisProps} width={38} />
         <Tooltip
           content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} clones`} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(127,127,127,0.08)" }}
         />
         <Bar dataKey="clones" name="Clones" radius={[4, 4, 0, 0]} barSize={26}>
           {data.map((entry) => (
@@ -297,7 +297,7 @@ export function UsersEvolutionChart({
         <YAxis {...axisProps} tickFormatter={numberFr} width={44} />
         <Tooltip
           content={<ChartTooltip formatter={(value) => value.toLocaleString("fr-FR")} />}
-          cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+          cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Area
           type="monotone"
@@ -342,7 +342,7 @@ export function FormulaDonut({
             innerRadius="66%"
             outerRadius="92%"
             paddingAngle={2}
-            stroke="#201F1F"
+            stroke="var(--chart-surface)"
             strokeWidth={3}
           >
             {data.map((entry) => (
@@ -375,7 +375,7 @@ export function RevenueProjectionChart({
         <YAxis {...axisProps} tickFormatter={euro} width={44} />
         <Tooltip
           content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} €`} />}
-          cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+          cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Line
           type="monotone"
@@ -433,11 +433,11 @@ export function GeneratorMixChart({
           dataKey="name"
           {...axisProps}
           width={150}
-          tick={{ fill: "#C4C7C8", fontSize: 9 }}
+          tick={{ fill: "var(--chart-tick)", fontSize: 9 }}
         />
         <Tooltip
           content={<ChartTooltip formatter={(value) => value.toLocaleString("fr-FR")} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(127,127,127,0.08)" }}
         />
         <Bar dataKey="jobs" name="Inférences IA" fill={WHITE} radius={[0, 3, 3, 0]} barSize={8} />
         <Bar dataKey="clones" name="Clones" fill={DARK_GRAY} radius={[0, 3, 3, 0]} barSize={8} />

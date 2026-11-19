@@ -35,7 +35,7 @@ export function StepsSection() {
               <div
                 className={
                   s.n === "02"
-                    ? "font-display-hero text-display-hero text-[#FFD700] select-none"
+                    ? "font-display-hero text-display-hero text-primary-text select-none"
                     : "font-display-hero text-display-hero text-on-surface-variant/30 select-none"
                 }
               >

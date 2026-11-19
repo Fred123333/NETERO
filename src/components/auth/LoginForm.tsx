@@ -51,7 +51,7 @@ export function LoginForm({ oauthError = false }: { oauthError?: boolean }) {
       <div className="p-6 sm:p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
         <div className="text-center mb-space-lg">
           <h1 className="font-headline-md text-headline-md font-bold text-balance text-on-surface sm:font-headline-lg sm:text-headline-lg">
-            Heureux de vous <span className="text-[#FFD700]">revoir !</span>
+            Heureux de vous <span className="text-primary-text">revoir !</span>
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-2">
             Connectez-vous pour accéder à votre espace NETERO.
@@ -98,7 +98,7 @@ export function LoginForm({ oauthError = false }: { oauthError?: boolean }) {
           <div className="flex justify-end">
             <Link
               href="/mot-de-passe-oublie"
-              className="text-label-sm text-[#FFD700] hover:underline"
+              className="text-label-sm text-primary-text hover:underline"
             >
               Mot de passe oublié ?
             </Link>
@@ -118,7 +118,7 @@ export function LoginForm({ oauthError = false }: { oauthError?: boolean }) {
 
         <div className="mt-space-lg pt-space-md border-t border-outline-variant/30 text-center text-body-sm text-on-surface-variant">
           Pas encore de compte ?{" "}
-          <Link href="/inscription" className="text-[#FFD700] font-semibold hover:underline">
+          <Link href="/inscription" className="text-primary-text font-semibold hover:underline">
             S&apos;inscrire
           </Link>
         </div>

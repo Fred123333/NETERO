@@ -44,9 +44,9 @@ export default async function SettingsPage() {
           title="Permissions"
           description="Droits actuellement appliqués à votre compte par l'administration."
         />
-        <div className="divide-y divide-white/[0.06]">
+        <div className="divide-y divide-outline-variant/25 px-5">
           {rights.map((right) => (
-            <div key={right.label} className="flex items-center justify-between py-2.5">
+            <div key={right.label} className="flex items-center justify-between gap-3 py-2.5">
               <span className="font-label-sm text-[12px] font-medium text-on-surface">{right.label}</span>
               <span
                 className={`rounded-full px-2 py-0.5 font-label-sm text-[10px] font-semibold ${
@@ -63,7 +63,7 @@ export default async function SettingsPage() {
         {profile?.role === "admin" && profile.id && (
           <Link
             href={`/admin/utilisateurs/${profile.id}`}
-            className="mt-4 inline-flex rounded-lg bg-[#FFD700] px-3 py-2 font-label-sm text-[11px] font-semibold text-[#171717]"
+            className="mx-5 mb-5 inline-flex rounded-lg bg-[#FFD700] px-3 py-2 font-label-sm text-[11px] font-semibold text-[#171717]"
           >
             Gérer les permissions dans l&apos;administration
           </Link>
@@ -72,7 +72,7 @@ export default async function SettingsPage() {
 
       <Panel>
         <PanelHeader title="Compte" description="Résumé des informations associées à votre profil." />
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <dl className="grid gap-3 px-5 sm:grid-cols-2">
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
             <dt className="font-body-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
               Nom affiché
@@ -106,7 +106,7 @@ export default async function SettingsPage() {
             </dd>
           </div>
         </dl>
-        <p className="mt-3 font-body-sm text-[11px] text-on-surface-variant">
+        <p className="mx-5 mt-3 pb-5 font-body-sm text-[11px] text-on-surface-variant">
           Dernière mise à jour : {formatDate(profile?.updated_at)} · Droits actuels :{" "}
           {Object.entries(permissions)
             .filter(([, value]) => value)

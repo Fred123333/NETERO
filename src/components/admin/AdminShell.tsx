@@ -22,7 +22,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/format";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -67,8 +67,8 @@ function NavList({ pathname, onNavigate }: { pathname: string; onNavigate?: () =
             className={cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2 text-[12px] transition-colors",
               active
-                ? "bg-white/[0.07] font-semibold text-white"
-                : "font-medium text-on-surface-variant hover:bg-white/[0.04] hover:text-on-surface"
+                ? "bg-surface-container-high font-semibold text-on-surface"
+                : "font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
             )}
           >
             <Icon
@@ -86,7 +86,7 @@ function NavList({ pathname, onNavigate }: { pathname: string; onNavigate?: () =
 
 function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col bg-[#141414]">
+    <div className="flex h-full flex-col bg-surface-container-lowest">
       <div className="flex h-16 items-center gap-2.5 px-5">
         <Image
           src="/images/logo-netero.png"
@@ -95,8 +95,8 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
           height={26}
           className="h-6 w-6 object-contain"
         />
-        <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-white">NETERO</span>
-        <span className="rounded border border-white/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-on-surface-variant">
+        <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-on-surface">NETERO</span>
+        <span className="rounded border border-outline-variant/40 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-on-surface-variant">
           Admin
         </span>
       </div>
@@ -109,8 +109,8 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
         <NavList pathname={pathname} onNavigate={onNavigate} />
       </div>
 
-      <div className="border-t border-white/[0.06] p-3">
-        <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+      <div className="border-t border-outline-variant/30 p-3">
+        <div className="rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] text-on-surface-variant">
               <span className="relative flex h-1.5 w-1.5">
@@ -128,7 +128,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
         </div>
         <LogoutButton
           onDone={onNavigate}
-          className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-on-surface-variant transition-colors hover:bg-white/[0.04] hover:text-on-surface"
+          className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
         >
           <LogOut size={15} />
           Déconnexion
@@ -182,10 +182,10 @@ function SearchBox() {
           if (event.key === "Escape") setFocused(false);
         }}
         placeholder="Rechercher un utilisateur, boilerplate, transaction..."
-        className="h-9 w-full rounded-lg border border-white/10 bg-[#1C1B1B] pl-9 pr-3 text-[11px] text-on-surface placeholder:text-on-surface-variant/60 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/25"
+        className="h-9 w-full rounded-lg border border-outline-variant/35 bg-surface-container-low pl-9 pr-3 text-[11px] text-on-surface placeholder:text-on-surface-variant/60 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/25"
       />
       {open && (
-        <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-xl border border-white/10 bg-[#1C1B1B] shadow-2xl">
+        <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-xl border border-outline-variant/35 bg-surface-container-low shadow-2xl">
           {results.length === 0 ? (
             <p className="px-3 py-3 text-[11px] text-on-surface-variant">Aucun résultat pour « {query} »</p>
           ) : (
@@ -199,13 +199,13 @@ function SearchBox() {
                   setQuery("");
                   setFocused(false);
                 }}
-                className="flex w-full items-center justify-between gap-3 border-b border-white/[0.05] px-3 py-2 text-left last:border-0 hover:bg-white/[0.05]"
+                className="flex w-full items-center justify-between gap-3 border-b border-outline-variant/25 px-3 py-2 text-left last:border-0 hover:bg-surface-container"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[11px] font-medium text-on-surface">{result.label}</span>
                   <span className="block truncate text-[10px] text-on-surface-variant">{result.meta}</span>
                 </span>
-                <span className="shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-on-surface-variant">
+                <span className="shrink-0 rounded border border-outline-variant/35 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-on-surface-variant">
                   {result.type}
                 </span>
               </button>
@@ -219,13 +219,13 @@ function SearchBox() {
 
 function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIdentity }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#171717]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-outline-variant/30 bg-surface/95 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4">
         <button
           type="button"
           onClick={onOpenMenu}
           aria-label="Ouvrir le menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-on-surface hover:bg-white/[0.06] lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high lg:hidden"
         >
           <Menu size={18} />
         </button>
@@ -233,12 +233,12 @@ function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIde
         <SearchBox />
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 rounded-lg border border-white/10 bg-[#1C1B1B] px-2.5 py-1.5 xl:flex">
+          <div className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/35 bg-surface-container-low px-2.5 py-1.5 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span className="text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">API</span>
             <span className="text-[10px] font-semibold text-on-surface">24 ms</span>
           </div>
-          <div className="hidden items-center gap-1.5 rounded-lg border border-white/10 bg-[#1C1B1B] px-2.5 py-1.5 xl:flex">
+          <div className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/35 bg-surface-container-low px-2.5 py-1.5 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
             <span className="text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">Cluster</span>
             <span className="text-[10px] font-semibold text-on-surface">West</span>
@@ -249,7 +249,7 @@ function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIde
           <Link
             href="/admin/notifications"
             aria-label="Notifications"
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
           >
             <Bell size={17} />
             <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -257,7 +257,7 @@ function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIde
 
           <Link
             href="/admin/parametres"
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-[#1C1B1B] py-1 pl-1 pr-2.5 transition-colors hover:border-white/20"
+            className="flex items-center gap-2 rounded-full border border-outline-variant/35 bg-surface-container-low py-1 pl-1 pr-2.5 transition-colors hover:border-outline-variant/45"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-300">
               {getInitials(admin.name, admin.email)}
@@ -288,11 +288,11 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="dark min-h-screen bg-[#171717] text-on-surface">
+    <div className="min-h-screen bg-surface text-on-surface">
       <Suspense fallback={null}>
         <UrlNotice />
       </Suspense>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/[0.06] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-outline-variant/30 lg:block">
         <SidebarContent pathname={pathname} />
       </aside>
 
@@ -304,12 +304,12 @@ export function AdminShell({
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[86vw] flex-col border-r border-white/[0.08]">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[86vw] flex-col border-r border-outline-variant/40">
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Fermer le menu"
-              className="absolute right-3 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface"
+              className="absolute right-3 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
             >
               <X size={17} />
             </button>
@@ -320,21 +320,10 @@ export function AdminShell({
 
       <div className="lg:pl-64">
         <Topbar onOpenMenu={() => setOpen(true)} admin={admin} />
-        <main className="bg-[#171717] px-4 py-5">{children}</main>
+        <main className="bg-surface px-4 py-5">{children}</main>
       </div>
 
-      <Toaster
-        theme="dark"
-        position="top-right"
-        toastOptions={{
-          style: {
-            background: "#1C1B1B",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "#E5E2E1",
-            fontSize: "12px",
-          },
-        }}
-      />
+      <Toaster position="top-right" />
     </div>
   );
 }

@@ -1,45 +1,50 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
-type Theme = "dark" | "light";
+export type Theme = "dark" | "light";
+
 interface ThemeContextValue {
   theme: Theme;
+  setTheme: (theme: Theme) => void;
   toggle: () => void;
 }
 
+const STORAGE_KEY = "netero-theme";
+const EVENT = "netero-theme-change";
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function applyTheme(t: Theme) {
+function readTheme(): Theme {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.classList.contains("light") ? "light" : "dark";
+}
+
+function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.remove("dark", "light");
-  root.classList.add(t);
-  root.style.colorScheme = t;
+  root.classList.add(theme);
+  root.style.colorScheme = theme;
+}
+
+function subscribe(onChange: () => void) {
+  document.addEventListener(EVENT, onChange);
+  return () => document.removeEventListener(EVENT, onChange);
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "dark");
 
-  useEffect(() => {
-    const stored = localStorage.getItem("netero-theme");
-    const initial: Theme =
-      stored === "light" || stored === "dark"
-        ? stored
-        : document.documentElement.classList.contains("light")
-          ? "light"
-          : "dark";
-    applyTheme(initial);
-    queueMicrotask(() => setTheme(initial));
+  const setTheme = useCallback((next: Theme) => {
+    applyTheme(next);
+    localStorage.setItem(STORAGE_KEY, next);
+    document.dispatchEvent(new Event(EVENT));
   }, []);
 
-  function toggle() {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    applyTheme(next);
-    localStorage.setItem("netero-theme", next);
-  }
+  const toggle = useCallback(() => {
+    setTheme(readTheme() === "dark" ? "light" : "dark");
+  }, [setTheme]);
 
-  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme, setTheme, toggle }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

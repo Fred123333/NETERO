@@ -27,7 +27,7 @@ export function CopyButton({
       <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
         {label ? <span className="font-mono">{label}</span> : <span />}
         <span
-          className={`text-[#FFD700] font-semibold transition-opacity ${
+          className={`text-primary-text font-semibold transition-opacity ${
             copied ? "opacity-100" : "opacity-0"
           }`}
         >

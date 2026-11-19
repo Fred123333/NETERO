@@ -1,20 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   CreditCard,
   Download,
   ExternalLink,
   FileText,
-  Plug,
+  Plus,
   Receipt,
+  RefreshCw,
   SlidersHorizontal,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { paymentKpis, payments, revenueSeries } from "@/lib/data/admin";
+import type { getPaymentsData } from "@/lib/data/platform";
 import type { PaymentRow } from "@/lib/data/admin";
+import type { AdminActionState } from "@/app/admin/actions";
+import { createPayment } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import { RevenueVolumeChart, LegendDot } from "@/components/admin/charts";
 import {
@@ -35,7 +39,10 @@ import {
 } from "@/components/admin/ui";
 import { downloadCsv, openPrintableReport } from "@/lib/export";
 
-type Range = keyof typeof revenueSeries;
+type PaymentsData = Awaited<ReturnType<typeof getPaymentsData>>;
+type Range = keyof PaymentsData["revenueSeries"];
+
+const initialState: AdminActionState = { ok: false, message: "" };
 
 const ranges: { value: Range; label: string }[] = [
   { value: "mois", label: "Ce mois" },
@@ -44,50 +51,74 @@ const ranges: { value: Range; label: string }[] = [
   { value: "tout", label: "Tout l'historique" },
 ];
 
-const rangeLabels: Record<Range, string> = {
-  mois: "12 mois glissants",
-  trimestre: "4 derniers trimestres",
-  annee: "5 dernières années",
-  tout: "Historique complet",
-};
-
 function statusTone(status: PaymentRow["status"]) {
   if (status === "Réussi") return "success" as const;
   if (status === "Litige") return "warning" as const;
   return "danger" as const;
 }
 
-export function AdminPaymentsScreen() {
+export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+  const [createKey, setCreateKey] = useState(0);
   const [range, setRange] = useState<Range>("mois");
   const [status, setStatus] = useState("Tous");
   const [method, setMethod] = useState("Tous");
   const [minAmount, setMinAmount] = useState("");
   const [advanced, setAdvanced] = useState(false);
-  const [stripeConnected, setStripeConnected] = useState(true);
   const [details, setDetails] = useState<PaymentRow | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
-  const data = revenueSeries[range];
-  const last = data[data.length - 1];
-  const peak = data.reduce((best, item) => (item.mrr > best.mrr ? item : best), data[0]);
+  const rows = data.rows;
+  const series = data.revenueSeries[range] ?? [];
+  const last = series[series.length - 1] ?? { label: "—", mrr: 0, volume: 0 };
+  const peak = series.length
+    ? series.reduce((best, item) => (item.mrr > best.mrr ? item : best), series[0])
+    : last;
 
   const methods = useMemo(
-    () => ["Tous", ...Array.from(new Set(payments.map((row) => row.method)))],
-    []
+    () => ["Tous", ...Array.from(new Set(rows.map((row) => row.method)))],
+    [rows]
   );
 
   const filtered = useMemo(() => {
     const threshold = Number(minAmount);
-    return payments.filter((row) => {
+    return rows.filter((row) => {
       const matchesStatus = status === "Tous" || row.status === status;
       const matchesMethod = method === "Tous" || row.method === method;
       const matchesAmount = !minAmount || Number(row.amount.replace(/[^\d,.]/g, "").replace(",", ".")) >= threshold;
       return matchesStatus && matchesMethod && matchesAmount;
     });
-  }, [status, method, minAmount]);
+  }, [rows, status, method, minAmount]);
+
+  async function addPayment(formData: FormData) {
+    setCreating(true);
+    setError("");
+    const result = await createPayment(initialState, formData);
+    setCreating(false);
+    if (!result.ok) {
+      setError(result.message);
+      toast.error(result.message);
+      return;
+    }
+    setCreateOpen(false);
+    setCreateKey((value) => value + 1);
+    toast.success(result.message);
+    router.refresh();
+  }
+
+  function refreshData() {
+    startTransition(() => {
+      router.refresh();
+      toast.success("Transactions actualisées");
+    });
+  }
 
   function exportAudit() {
     downloadCsv("netero-audit-financier.csv", [
-      ["Stripe ID", "Client", "Email", "Produit", "Montant", "Moyen", "Date", "Statut"],
+      ["Référence", "Client", "Email", "Produit", "Montant", "Moyen", "Date", "Statut"],
       ...filtered.map((row) => [row.id, row.client, row.email, row.product, row.amount, row.method, row.date, row.status]),
     ]);
     toast.success("Audit financier exporté", { description: `${filtered.length} transaction(s) • format CSV.` });
@@ -101,11 +132,11 @@ export function AdminPaymentsScreen() {
       },
       {
         heading: "Détail de la transaction",
-        lines: [`Stripe ID : ${row.id}`, `Produit : ${row.product}`, `Montant : ${row.amount}`, `Statut : ${row.status}`],
+        lines: [`Référence : ${row.id}`, `Produit : ${row.product}`, `Montant : ${row.amount}`, `Statut : ${row.status}`],
       },
       {
-        heading: "Mentions légales",
-        lines: ["NETERO SAS — 12 rue de la Paix, 75002 Paris", "TVA FR 32 891 402 117", "Paiement sécurisé via Stripe"],
+        heading: "Plateforme",
+        lines: ["NETERO", `Transaction enregistrée le ${row.date}`, "Paiement sécurisé"],
       },
     ]);
     toast.success("Facture générée", { description: "La fenêtre d'impression a été ouverte." });
@@ -116,22 +147,15 @@ export function AdminPaymentsScreen() {
       <AdminPageHeader
         eyebrow="Console système › Trésorerie & facturation"
         title="Paiements & Revenus"
-        description="Suivi financier des transactions Stripe, des licences vendues et des flux de trésorerie."
+        description="Suivi financier des transactions enregistrées, des licences vendues et des flux de trésorerie."
         actions={
           <>
-            <AdminButton
-              variant={stripeConnected ? "secondary" : "primary"}
-              onClick={() => {
-                if (!stripeConnected) {
-                  setStripeConnected(true);
-                  toast.success("Stripe connecté", { description: "Webhooks et synchronisation temps réel activés." });
-                } else {
-                  toast.message("Stripe opérationnel", { description: "Compte acct_1P8k… • webhooks signés." });
-                }
-              }}
-            >
-              <Plug size={13} />
-              {stripeConnected ? "Stripe connecté" : "Connecter Stripe"}
+            <AdminButton onClick={refreshData}>
+              <RefreshCw size={13} className={isPending ? "animate-spin" : undefined} />
+              Actualiser
+            </AdminButton>
+            <AdminButton onClick={() => setCreateOpen(true)}>
+              <Plus size={13} /> Nouveau paiement
             </AdminButton>
             <AdminButton variant="primary" onClick={exportAudit}>
               <Download size={13} /> Exporter l’audit financier
@@ -141,7 +165,7 @@ export function AdminPaymentsScreen() {
       />
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {paymentKpis.map((kpi) => (
+        {data.kpis.map((kpi) => (
           <AdminKpiCard
             key={kpi.label}
             label={kpi.label}
@@ -157,26 +181,26 @@ export function AdminPaymentsScreen() {
       <AdminPanel>
         <AdminPanelHeader
           title="Évolution du revenu & volume des ventes"
-          description={`Comparatif MRR mensuel vs volume unitaire • ${rangeLabels[range]}`}
+          description={`Comparatif mensuel du revenu et du volume • ${series.length} points de données`}
           action={<AdminTabs tabs={ranges} value={range} onChange={setRange} />}
         />
         <div className="flex flex-wrap items-center gap-4 px-4 pb-1 sm:px-5">
-          <LegendDot color="#FFFFFF" label="MRR" value={`${last.mrr.toLocaleString("fr-FR")} € (${last.label})`} />
-          <LegendDot color="#3A3939" label="Volume de licences" value={`${last.volume}`} />
+          <LegendDot color="#FFFFFF" label="Revenu" value={`${last.mrr.toLocaleString("fr-FR")} € (${last.label})`} />
+          <LegendDot color="#3A3939" label="Volume" value={`${last.volume}`} />
           <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-emerald-400">
-            <ArrowUpRight size={11} /> Pic : {peak.label} • {(peak.mrr / 1000).toFixed(1)}k €
+            <ArrowUpRight size={11} /> Pic : {peak.label} • {peak.mrr.toLocaleString("fr-FR")} €
           </span>
         </div>
         <div className="px-2 pb-3 sm:px-3">
-          <RevenueVolumeChart data={data} />
+          <RevenueVolumeChart data={series} />
         </div>
       </AdminPanel>
 
       <AdminPanel>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 px-4 py-3">
           <div>
-            <h2 className="text-[14px] font-semibold text-on-surface">Journal des transactions en direct</h2>
-            <p className="mt-0.5 text-[10px] text-on-surface-variant">Flux Stripe signé • {filtered.length} sur 2 140</p>
+            <h2 className="text-[14px] font-semibold text-on-surface">Journal des transactions</h2>
+            <p className="mt-0.5 text-[10px] text-on-surface-variant">Données enregistrées • {filtered.length} sur {rows.length}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AdminSelect value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -191,7 +215,7 @@ export function AdminPaymentsScreen() {
         </div>
 
         {advanced && (
-          <div className="flex flex-wrap items-end gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
+          <div className="flex flex-wrap items-end gap-3 border-b border-outline-variant/30 bg-surface-container-lowest px-4 py-3">
             <label className="space-y-1">
               <FieldLabel>Moyen de paiement</FieldLabel>
               <AdminSelect value={method} onChange={(event) => setMethod(event.target.value)}>
@@ -214,7 +238,7 @@ export function AdminPaymentsScreen() {
               <tr>
                 <AdminTh>Client</AdminTh>
                 <AdminTh>Produit / licence</AdminTh>
-                <AdminTh>Stripe ID</AdminTh>
+                <AdminTh>Référence</AdminTh>
                 <AdminTh>Montant</AdminTh>
                 <AdminTh>Moyen de paiement</AdminTh>
                 <AdminTh>Date / heure</AdminTh>
@@ -224,7 +248,7 @@ export function AdminPaymentsScreen() {
             </thead>
             <tbody>
               {filtered.map((row) => (
-                <tr key={row.id} className="border-t border-white/[0.05] hover:bg-white/[0.02]">
+                <tr key={row.id} className="border-t border-outline-variant/25 hover:bg-surface-container-lowest">
                   <AdminTd>
                     <span className="block font-medium text-on-surface">{row.client}</span>
                     <span className="block text-[10px] text-on-surface-variant">{row.email}</span>
@@ -265,8 +289,8 @@ export function AdminPaymentsScreen() {
           </table>
         </AdminTableShell>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5">
-          <p className="text-[10px] text-on-surface-variant">Affichage 1–{filtered.length} sur 2 140 transactions</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/30 px-4 py-2.5">
+          <p className="text-[10px] text-on-surface-variant">Affichage de {filtered.length} transaction(s) sur {rows.length}</p>
           <button type="button" onClick={exportAudit} className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 hover:text-emerald-300">
             <Download size={11} /> Exporter au format CSV
           </button>
@@ -285,11 +309,12 @@ export function AdminPaymentsScreen() {
               variant="primary"
               onClick={() => {
                 if (!details) return;
-                toast.success("Litige transmis à Stripe", { description: "Un dossier de contestation a été ouvert." });
+                navigator.clipboard?.writeText(details.id);
+                toast.success("Référence copiée");
                 setDetails(null);
               }}
             >
-              <Download size={13} /> Ouvrir le dossier
+              <Receipt size={13} /> Copier la référence
             </AdminButton>
           </>
         }
@@ -304,19 +329,68 @@ export function AdminPaymentsScreen() {
               ["Moyen de paiement", details.method],
               ["Date", details.date],
               ["Statut", details.status],
-              ["Stripe ID", details.id],
+              ["Référence", details.id],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.05] py-1.5 last:border-0">
+              <div key={label} className="flex items-center justify-between gap-3 border-b border-outline-variant/25 py-1.5 last:border-0">
                 <span className="text-on-surface-variant">{label}</span>
                 <span className="font-medium text-on-surface">{value}</span>
               </div>
             ))}
             <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] p-2.5 text-[10px] text-amber-200">
               <Receipt size={13} className="mt-0.5 shrink-0" />
-              Charge contestée par le titulaire de la carte. Réponse requise sous 7 jours ouvrés.
+              Transaction enregistrée avec le statut « {details.status} » dans la base de données.
             </div>
           </div>
         )}
+      </AdminModal>
+
+      <AdminModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Nouveau paiement"
+        description="La transaction est enregistrée dans la base de données et alimente immédiatement les indicateurs."
+        footer={
+          <>
+            <AdminButton onClick={() => setCreateOpen(false)}>Annuler</AdminButton>
+            <AdminButton type="submit" form="create-payment-form" variant="primary" disabled={creating}>
+              <Plus size={13} /> {creating ? "Enregistrement…" : "Enregistrer le paiement"}
+            </AdminButton>
+          </>
+        }
+      >
+        <form key={createKey} id="create-payment-form" action={addPayment} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <FieldLabel>Client</FieldLabel>
+              <AdminInput name="client" required placeholder="Nom du client" />
+            </label>
+            <label className="block space-y-1">
+              <FieldLabel>Email</FieldLabel>
+              <AdminInput name="email" required type="email" placeholder="client@entreprise.com" />
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <FieldLabel>Produit / licence</FieldLabel>
+            <AdminInput name="product" required placeholder="Formule ou produit" />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <FieldLabel>Montant (€)</FieldLabel>
+              <AdminInput name="amount" required inputMode="numeric" placeholder="0" />
+            </label>
+            <label className="block space-y-1">
+              <FieldLabel>Moyen de paiement</FieldLabel>
+              <AdminSelect className="h-9 w-full" name="method" defaultValue="Carte">
+                {["Carte", "Virement", "PayPal"].map((item) => <option key={item} value={item}>{item}</option>)}
+              </AdminSelect>
+            </label>
+          </div>
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
+              {error}
+            </p>
+          )}
+        </form>
       </AdminModal>
     </div>
   );

@@ -60,7 +60,7 @@ function toneForStatus(status: UserStatus) {
 
 function InfoRow({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/[0.05] py-2.5 last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-outline-variant/25 py-2.5 last:border-0">
       <span className="text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</span>
       <span className={`max-w-[60%] text-right text-[11px] text-on-surface ${mono ? "font-mono" : "font-medium"}`}>
         {value}
@@ -83,7 +83,7 @@ function SecurityRow({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-2.5 border-b border-white/[0.05] py-2.5 last:border-0">
+    <div className="flex items-start gap-2.5 border-b border-outline-variant/25 py-2.5 last:border-0">
       <span className="mt-0.5 text-on-surface-variant">{icon}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-wide text-on-surface-variant">{label}</p>
@@ -96,7 +96,7 @@ function SecurityRow({
 
 function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/10 px-4 py-12 text-center">
+    <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-outline-variant/35 px-4 py-12 text-center">
       <span className="text-on-surface-variant">{icon}</span>
       <p className="mt-1 text-[12px] font-medium text-on-surface">{title}</p>
       <p className="text-[11px] text-on-surface-variant">{description}</p>
@@ -262,7 +262,7 @@ export function AdminUserDetailScreen({
       </div>
 
       <AdminPanel>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-1">
             {tabs.map((item) => (
               <button
@@ -271,8 +271,8 @@ export function AdminUserDetailScreen({
                 onClick={() => setTab(item.id)}
                 className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   tab === item.id
-                    ? "bg-white/[0.08] text-on-surface"
-                    : "text-on-surface-variant hover:bg-white/[0.04] hover:text-on-surface"
+                    ? "bg-surface-container-high text-on-surface"
+                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                 }`}
               >
                 {item.label}
@@ -287,7 +287,7 @@ export function AdminUserDetailScreen({
 
         {tab === "infos" && (
           <div className="grid gap-3 p-4 xl:grid-cols-2">
-            <div className="rounded-lg border border-white/[0.06] p-3.5">
+            <div className="rounded-lg border border-outline-variant/30 p-3.5">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="text-[12px] font-semibold text-on-surface">Paramètres du compte</h2>
                 <button type="button" onClick={copyUid} className="inline-flex items-center gap-1 text-[10px] text-on-surface-variant hover:text-on-surface">
@@ -303,7 +303,7 @@ export function AdminUserDetailScreen({
               <InfoRow label="Dernière mise à jour" value={formatDate(user.updatedAt)} />
             </div>
 
-            <div className="rounded-lg border border-white/[0.06] p-3.5">
+            <div className="rounded-lg border border-outline-variant/30 p-3.5">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="text-[12px] font-semibold text-on-surface">Coordonnées & accès</h2>
               </div>
@@ -353,7 +353,7 @@ export function AdminUserDetailScreen({
             ) : (
               <div className="grid gap-2.5 md:grid-cols-2">
                 {projects.map((project) => (
-                  <div key={project.id} className="rounded-lg border border-white/[0.06] p-3">
+                  <div key={project.id} className="rounded-lg border border-outline-variant/30 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-[12px] font-semibold text-on-surface">{project.name}</p>
@@ -399,7 +399,7 @@ export function AdminUserDetailScreen({
             <thead><tr><AdminTh>Projet</AdminTh><AdminTh>Stack</AdminTh><AdminTh>Version</AdminTh><AdminTh>Statut</AdminTh><AdminTh>Date</AdminTh></tr></thead>
             <tbody>
               {projects.map((project) => (
-                <tr key={`bottom-${project.id}`} className="border-t border-white/[0.05]">
+                <tr key={`bottom-${project.id}`} className="border-t border-outline-variant/25">
                   <AdminTd className="font-medium">{project.name}</AdminTd>
                   <AdminTd className="text-on-surface-variant">{project.stack.join(" • ") || project.category}</AdminTd>
                   <AdminTd>{project.version}</AdminTd>

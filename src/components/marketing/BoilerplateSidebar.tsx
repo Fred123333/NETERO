@@ -31,7 +31,7 @@ export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props
               Accès Immédiat
             </span>
           </div>
-          <p className="font-body-sm text-body-sm text-[#FFD700] flex items-center gap-1 font-medium">
+          <p className="font-body-sm text-body-sm text-primary-text flex items-center gap-1 font-medium">
             <Sparkles size={15} />
             Ou inclus dans le Pass All-Access NETERO
           </p>
@@ -90,14 +90,14 @@ export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props
               key={t}
               className="flex items-start gap-2.5 font-body-sm text-body-sm text-on-surface-variant"
             >
-              <CheckCircle2 size={17} className="text-[#FFD700] shrink-0 mt-0.5" />
+              <CheckCircle2 size={17} className="text-primary-text shrink-0 mt-0.5" />
               <span>{t}</span>
             </div>
           ))}
         </div>
 
         <div className="p-space-sm rounded-lg bg-surface-container flex items-center gap-space-sm mt-space-xs border border-outline-variant/20">
-          <BadgeCheck size={24} className="text-[#FFD700] shrink-0" />
+          <BadgeCheck size={24} className="text-primary-text shrink-0" />
           <div className="flex flex-col">
             <span className="font-label-sm text-label-sm font-semibold text-on-surface">
               Garantie 14 jours
@@ -111,7 +111,7 @@ export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props
 
       <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs border border-outline-variant/20">
         <div className="flex items-center gap-2 text-on-surface font-label-md text-label-md font-semibold">
-          <Server size={18} className="text-[#FFD700]" />
+          <Server size={18} className="text-primary-text" />
           Déploiement en 1 Clic
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant">

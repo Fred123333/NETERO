@@ -74,7 +74,7 @@ export default async function AccountPage() {
 
       <Panel>
         <PanelHeader title="Fournisseurs de connexion" description="Méthodes associées à votre compte." />
-        <div className="divide-y divide-white/[0.06] px-5 pb-5">
+        <div className="divide-y divide-outline-variant/25 px-5 pb-5">
           {(providers.length > 0 ? providers : ["email"]).map((provider) => (
             <div key={provider} className="flex items-center justify-between py-2.5">
               <span className="font-label-sm text-[12px] font-medium text-on-surface">

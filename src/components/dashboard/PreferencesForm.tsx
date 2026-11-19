@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Bell, Globe, Palette, Save } from "lucide-react";
 import type { ActionState } from "@/app/(dashboard)/dashboard/actions";
 import { savePreferences } from "@/app/(dashboard)/dashboard/actions";
 import type { UserPreferences } from "@/lib/auth";
+import { useTheme } from "@/components/layout/ThemeProvider";
 
 const initialState: ActionState = { ok: false, message: "" };
 
@@ -23,13 +24,17 @@ export function PreferencesForm({
   canEdit: boolean;
 }) {
   const [state, formAction, pending] = useActionState(savePreferences, initialState);
+  const { theme, setTheme } = useTheme();
 
-  function applyTheme(theme: string) {
-    if (theme !== "dark" && theme !== "light") return;
-    localStorage.setItem("netero-theme", theme);
-    document.documentElement.classList.remove("dark", "light");
-    document.documentElement.classList.add(theme);
-    document.documentElement.style.colorScheme = theme;
+  useEffect(() => {
+    if (!localStorage.getItem("netero-theme")) {
+      setTheme(preferences.theme === "light" ? "light" : "dark");
+    }
+  }, [preferences.theme, setTheme]);
+
+  function applyTheme(value: string) {
+    if (value !== "dark" && value !== "light") return;
+    setTheme(value);
   }
 
   const selectClass =
@@ -40,12 +45,12 @@ export function PreferencesForm({
       <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
         <label className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-3 py-2.5">
           <span className="inline-flex items-center gap-2 font-body-sm text-[12px] text-on-surface-variant">
-            <Palette size={14} className="text-[#FFD700]" />
+            <Palette size={14} className="text-primary-text" />
             Apparence
           </span>
           <select
             name="theme"
-            defaultValue={preferences.theme}
+            value={theme}
             onChange={(event) => applyTheme(event.target.value)}
             className={selectClass}
             disabled={!canEdit}
@@ -57,7 +62,7 @@ export function PreferencesForm({
 
         <label className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-3 py-2.5">
           <span className="inline-flex items-center gap-2 font-body-sm text-[12px] text-on-surface-variant">
-            <Globe size={14} className="text-[#FFD700]" />
+            <Globe size={14} className="text-primary-text" />
             Langue
           </span>
           <select name="language" defaultValue={preferences.language} className={selectClass} disabled={!canEdit}>
@@ -68,7 +73,7 @@ export function PreferencesForm({
 
         <label className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-3 py-2.5 sm:col-span-2">
           <span className="inline-flex items-center gap-2 font-body-sm text-[12px] text-on-surface-variant">
-            <Bell size={14} className="text-[#FFD700]" />
+            <Bell size={14} className="text-primary-text" />
             Densité d&apos;affichage
           </span>
           <select name="density" defaultValue={preferences.density} className={selectClass} disabled={!canEdit}>

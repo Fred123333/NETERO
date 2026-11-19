@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -10,7 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { adminProjects } from "@/lib/data/admin";
+import type { getAdminProjectsData } from "@/lib/data/platform";
 import type { AdminProject } from "@/lib/data/admin";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import {
@@ -28,12 +28,7 @@ import {
 } from "@/components/admin/ui";
 import { downloadCsv } from "@/lib/export";
 
-const kpis = [
-  { label: "Projets générés", value: "142", hint: "+18 ce mois", trend: "up" as const, icon: "sparkles" },
-  { label: "Déploiements réussis", value: "98.9 %", hint: "Build fail rate 1.1 %", trend: "up" as const, icon: "rocket" },
-  { label: "Builds en cours", value: "3", hint: "Cluster AI00-FR", trend: "flat" as const, icon: "clock" },
-  { label: "Crédits consommés", value: "612", hint: "Moyenne 4.2 / projet", trend: "up" as const, icon: "cpu" },
-];
+type ProjectsData = Awaited<ReturnType<typeof getAdminProjectsData>>;
 
 function statusTone(status: AdminProject["status"]) {
   if (status === "Déployé") return "success" as const;
@@ -41,7 +36,7 @@ function statusTone(status: AdminProject["status"]) {
   return "danger" as const;
 }
 
-export function AdminProjectsScreen() {
+export function AdminProjectsScreen({ data }: { data: ProjectsData }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Tous");
   const [inspect, setInspect] = useState<AdminProject | null>(null);
@@ -49,7 +44,7 @@ export function AdminProjectsScreen() {
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return adminProjects.filter((project) => {
+    return data.rows.filter((project) => {
       const matchesStatus = status === "Tous" || project.status === status;
       const matchesQuery =
         !normalized ||
@@ -58,7 +53,7 @@ export function AdminProjectsScreen() {
         );
       return matchesStatus && matchesQuery;
     });
-  }, [query, status]);
+  }, [data.rows, query, status]);
 
   function exportRows() {
     downloadCsv("netero-projets.csv", [
@@ -73,7 +68,7 @@ export function AdminProjectsScreen() {
       <AdminPageHeader
         eyebrow="Console système › Registre des générations"
         title="Projets générés"
-        description="Traçabilité complète des projets scaffoldés par le moteur IA, de la compilation au déploiement edge."
+        description="Traçabilité des projets, de la compilation au déploiement."
         actions={
           <>
             <AdminButton onClick={exportRows}><Download size={13} /> Exporter</AdminButton>
@@ -85,13 +80,13 @@ export function AdminProjectsScreen() {
       />
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {kpis.map((kpi) => (
+        {data.kpis.map((kpi) => (
           <AdminKpiCard key={kpi.label} label={kpi.label} value={kpi.value} hint={kpi.hint} trend={kpi.trend} icon={<AdminKpiIcon name={kpi.icon} />} />
         ))}
       </div>
 
       <AdminPanel>
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-outline-variant/30 px-4 py-3">
           <div className="relative min-w-[240px] flex-1">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant" />
             <AdminInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un projet, utilisateur, stack…" className="h-8 pl-7 text-[11px]" />
@@ -118,7 +113,7 @@ export function AdminProjectsScreen() {
             </thead>
             <tbody>
               {filtered.map((project) => (
-                <tr key={project.id} className="border-t border-white/[0.05] hover:bg-white/[0.02]">
+                <tr key={project.id} className="border-t border-outline-variant/25 hover:bg-surface-container-lowest">
                   <AdminTd>
                     <span className="block font-medium text-on-surface">{project.name}</span>
                     <span className="block text-[10px] text-on-surface-variant">{project.org}</span>
@@ -135,9 +130,9 @@ export function AdminProjectsScreen() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => toast.success("Redéploiement lancé", { description: `${project.name} • build #${Math.floor(Math.random() * 900) + 100}` })}
+                        onClick={() => toast.success("Redéploiement lancé", { description: project.name })}
                         aria-label={`Redéployer ${project.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                       >
                         <RefreshCw size={12} />
                       </button>
@@ -156,8 +151,8 @@ export function AdminProjectsScreen() {
             </tbody>
           </table>
         </AdminTableShell>
-        <div className="border-t border-white/[0.06] px-4 py-2.5">
-          <p className="text-[10px] text-on-surface-variant">Affichage de {filtered.length} projets sur 142 générations enregistrées</p>
+        <div className="border-t border-outline-variant/30 px-4 py-2.5">
+          <p className="text-[10px] text-on-surface-variant">Affichage de {filtered.length} projet(s) sur {data.rows.length} projet(s) enregistré(s)</p>
         </div>
       </AdminPanel>
 
@@ -177,7 +172,7 @@ export function AdminProjectsScreen() {
                 setRedeploying(true);
                 window.setTimeout(() => {
                   setRedeploying(false);
-                  toast.success("Build terminé", { description: `${inspect.name} redéployé sur le cluster West.` });
+                  toast.success("Build terminé", { description: `${inspect.name} redéployé.` });
                   setInspect(null);
                 }, 1100);
               }}
@@ -195,14 +190,14 @@ export function AdminProjectsScreen() {
               ["Stack", inspect.stack],
               ["Crédits consommés", String(inspect.credits)],
               ["Dernière activité", inspect.date],
-              ["URL de prévisualisation", `https://${inspect.id}.netero.app`],
+              ["Identifiant", inspect.id],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-3 border-b border-white/[0.05] py-1.5 last:border-0">
+              <div key={label} className="flex items-center justify-between gap-3 border-b border-outline-variant/25 py-1.5 last:border-0">
                 <span className="text-on-surface-variant">{label}</span>
                 <span className="max-w-[60%] truncate font-medium text-on-surface">{value}</span>
               </div>
             ))}
-            <div className="mt-2 rounded-lg border border-white/[0.06] bg-[#141414] p-2.5 font-mono text-[9px] text-on-surface-variant">
+            <div className="mt-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest p-2.5 font-mono text-[9px] text-on-surface-variant">
               <p><span className="text-emerald-400">$</span> netero build {inspect.id} --edge</p>
               <p className="mt-1">✓ AST validé • ✓ typecheck • ✓ déploiement CDN</p>
             </div>

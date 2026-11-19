@@ -22,9 +22,9 @@ export function PermissionsManager({ users }: { users: PermissionUser[] }) {
   const selected = users.find((user) => user.id === selectedId) ?? users[0];
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#1B1A1A] p-5">
+    <section className="rounded-2xl border border-outline-variant/35 bg-surface-container-low p-5">
       <div className="flex items-center gap-2">
-        <ShieldCheck size={16} className="text-[#FFD700]" />
+        <ShieldCheck size={16} className="text-primary-text" />
         <div>
           <h2 className="font-label-md text-label-md font-bold text-on-surface">
             Permissions utilisateurs
@@ -49,7 +49,7 @@ export function PermissionsManager({ users }: { users: PermissionUser[] }) {
               name="userId"
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-[#171717] px-3 py-2 font-body-sm text-[12px] text-on-surface"
+              className="w-full rounded-lg border border-outline-variant/35 bg-surface px-3 py-2 font-body-sm text-[12px] text-on-surface"
             >
               {users.map((user) => (
                 <option key={user.id} value={user.id}>

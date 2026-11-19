@@ -1,38 +1,40 @@
+import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import {
   Activity,
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Clock,
   Code2,
-  Cpu,
   ExternalLink,
-  Globe,
   KeyRound,
-  Laptop,
   Lock,
   Plus,
-  RefreshCw,
-  Server,
   ShieldCheck,
   Terminal,
   Trash2,
-  Webhook,
   Zap,
 } from "lucide-react";
 import { CopyButton } from "@/components/shared/CopyButton";
-import { Bar, PageHeader, Panel, PanelHeader, StatTile, StatusPill } from "@/components/dashboard/ui";
+import { EmptyHint, PageHeader, Panel, PanelHeader, StatTile, StatusPill } from "@/components/dashboard/ui";
+import { createUserApiKey, revokeUserApiKey } from "@/app/admin/actions";
+import { getCurrentProfile, requireUser } from "@/lib/auth";
+import { getUserApiKeys } from "@/lib/data/platform";
+import { cliId, formatDate, formatDateTime, planLabel } from "@/lib/format";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "API & CLI v2.4 — NETERO",
 };
 
 const commands = [
-  { cmd: "netero login", description: "Authentifie la CLI via votre clé de licence." },
+  { cmd: "netero login", description: "Authentifie la CLI via votre clé API." },
   { cmd: "netero clone <slug>", description: "Clone un boilerplate du catalogue." },
   { cmd: "netero generate", description: "Lance une génération IA depuis le prompt courant." },
-  { cmd: "netero deploy", description: "Déploie le projet sur Vercel en production." },
+  { cmd: "netero deploy", description: "Déploie le projet en production." },
   { cmd: "netero sync", description: "Synchronise le workspace local et les crédits." },
 ];
 
@@ -69,32 +71,6 @@ job = client.generations.create(
   },
 ];
 
-const apiKeys = [
-  {
-    name: "Production",
-    masked: "netero_prod_live_••••••••8f2c",
-    created: "14/10/2024",
-    used: "il y a 2 min",
-    status: "active" as const,
-  },
-  {
-    name: "Development",
-    masked: "netero_dev_test_••••••••91bd",
-    created: "02/09/2024",
-    used: "il y a 3 jours",
-    status: "active" as const,
-  },
-  {
-    name: "CI/CD",
-    masked: "netero_ci_••••••••77ae",
-    created: "10/08/2024",
-    used: "—",
-    status: "revoked" as const,
-  },
-];
-
-const webhookEvents = ["generation.completed", "build.failed", "deployment.ready"];
-
 const scopes = [
   "generations:write",
   "boilerplates:read",
@@ -103,42 +79,82 @@ const scopes = [
   "webhooks:manage",
 ];
 
-const limits = [
-  { label: "Requêtes aujourd'hui", value: "1 284 / 10 000", percent: 12.8 },
-  { label: "Limite par minute", value: "82 / 120", percent: 68.3 },
-  { label: "Webhooks actifs", value: "3 / 5", percent: 60 },
-  { label: "Stockage artefacts", value: "12 / 50 Mo", percent: 24 },
-];
+async function createKeyAction(formData: FormData) {
+  "use server";
+  const name = String(formData.get("name") ?? "").trim();
+  await createUserApiKey(name);
+  redirect("/dashboard/cli?created=1");
+}
 
-export default function CliPage() {
+async function revokeKeyAction(formData: FormData) {
+  "use server";
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await revokeUserApiKey(id);
+  redirect("/dashboard/cli?revoked=1");
+}
+
+export default async function CliPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ created?: string; revoked?: string }>;
+}) {
+  await connection();
+  const user = await requireUser();
+  const [profile, apiKeys, params] = await Promise.all([
+    getCurrentProfile(),
+    getUserApiKeys(user.id),
+    searchParams,
+  ]);
+
+  const activeKeys = apiKeys.filter((key) => !key.revoked);
+  const revokedKeys = apiKeys.filter((key) => key.revoked);
+  const currentKey = activeKeys[0];
+  const identifier = cliId(profile?.id ?? user.id);
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         eyebrow="Workspace / Intégrations / API & CLI"
         title="API & CLI v2.4"
-        description="Automatisez vos générations, clones et déploiements depuis votre terminal ou vos pipelines CI/CD. Gérez vos clés, webhooks et limites de l'API Netero."
+        description="Automatisez vos générations, clones et déploiements depuis votre terminal ou vos pipelines CI/CD. Gérez les clés enregistrées sur votre compte."
         actions={
           <>
-            <StatusPill tone="success">
-              <CheckCircle2 size={11} />
-              CLI connectée
+            {params.created === "1" && (
+              <StatusPill tone="success">Clé créée et enregistrée</StatusPill>
+            )}
+            {params.revoked === "1" && (
+              <StatusPill tone="warning">Clé révoquée</StatusPill>
+            )}
+            <StatusPill tone={activeKeys.length > 0 ? "success" : "warning"}>
+              {activeKeys.length} clé{activeKeys.length > 1 ? "s" : ""} active
+              {activeKeys.length > 1 ? "s" : ""}
             </StatusPill>
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
-            >
-              <Plus size={16} />
-              Générer une clé
-            </button>
           </>
         }
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatTile label="Requêtes aujourd'hui" value="1 284" hint="sur 10 000 autorisées" icon={<Activity size={16} />} accent />
-        <StatTile label="Latence moyenne" value="86 ms" hint="p95 sur 24 h" icon={<Zap size={16} />} />
-        <StatTile label="Version CLI" value="v2.4.1" hint="à jour" icon={<Terminal size={16} />} />
-        <StatTile label="Dernière sync" value="14 min" hint="macbook-pro-alexandre" icon={<RefreshCw size={16} />} />
+        <StatTile
+          label="Clés actives"
+          value={String(activeKeys.length)}
+          hint="utilisables avec la CLI"
+          icon={<KeyRound size={16} />}
+          accent
+        />
+        <StatTile
+          label="Clés révoquées"
+          value={String(revokedKeys.length)}
+          hint="plus autorisées"
+          icon={<Lock size={16} />}
+        />
+        <StatTile label="Identifiant CLI" value={identifier} hint="votre compte" icon={<Terminal size={16} />} />
+        <StatTile
+          label="Formule"
+          value={planLabel(profile?.plan)}
+          hint={`${profile?.credits ?? 0} crédits disponibles`}
+          icon={<Zap size={16} />}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -146,31 +162,46 @@ export default function CliPage() {
           <Panel>
             <PanelHeader
               title="Connexion CLI"
-              description="Votre terminal est authentifié sur ce workspace."
+              description="Utilisez votre identifiant et votre clé API enregistrée."
               icon={<Terminal size={18} />}
-              action={<StatusPill tone="success">En ligne</StatusPill>}
+              action={
+                <StatusPill tone={activeKeys.length > 0 ? "success" : "warning"}>
+                  {activeKeys.length > 0 ? "Clé disponible" : "Aucune clé"}
+                </StatusPill>
+              }
             />
             <div className="p-5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {[
-                  { label: "Appareil", value: "macbook-pro-alexandre.local", icon: Laptop },
-                  { label: "Version", value: "netero-cli v2.4.1", icon: Cpu },
-                  { label: "Dernière sync", value: "il y a 14 minutes", icon: Clock },
-                ].map((row) => {
-                  const Icon = row.icon;
-                  return (
-                    <div
-                      key={row.label}
-                      className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-3"
-                    >
-                      <div className="flex items-center gap-1.5 font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-                        <Icon size={12} className="text-[#FFD700]" />
-                        {row.label}
-                      </div>
-                      <div className="mt-1.5 truncate font-code text-[11px] text-on-surface">{row.value}</div>
-                    </div>
-                  );
-                })}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-3">
+                  <div className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Identifiant CLI
+                  </div>
+                  <div className="mt-1.5 truncate font-code text-[11px] text-on-surface">{identifier}</div>
+                </div>
+                <div className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-3">
+                  <div className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Clé active
+                  </div>
+                  <div className="mt-1.5 truncate font-code text-[11px] text-on-surface">
+                    {currentKey?.prefix ?? "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-3">
+                  <div className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Créée le
+                  </div>
+                  <div className="mt-1.5 font-code text-[11px] text-on-surface">
+                    {currentKey ? formatDate(currentKey.createdAt) : "—"}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-3">
+                  <div className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Dernière utilisation
+                  </div>
+                  <div className="mt-1.5 font-code text-[11px] text-on-surface">
+                    {currentKey?.lastUsedAt ? formatDateTime(currentKey.lastUsedAt) : "—"}
+                  </div>
+                </div>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -189,16 +220,16 @@ export default function CliPage() {
             />
             <div className="space-y-4 p-5">
               <div className="flex flex-wrap gap-2">
-                {snippets.map((s, i) => (
+                {snippets.map((snippet, index) => (
                   <span
-                    key={s.label}
+                    key={snippet.label}
                     className={
-                      i === 0
-                        ? "rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[11px] font-semibold text-[#FFD700]"
-                        : "cursor-pointer rounded-lg px-3 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
+                      index === 0
+                        ? "rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[11px] font-semibold text-primary-text"
+                        : "rounded-lg px-3 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant"
                     }
                   >
-                    {s.label}
+                    {snippet.label}
                   </span>
                 ))}
               </div>
@@ -207,13 +238,10 @@ export default function CliPage() {
               </pre>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <CopyButton
-                  text="netero_prod_live_8f2c91bd4a77ae102f6c3d9b"
-                  label="Clé API de test :"
+                  text={currentKey?.prefix ?? ""}
+                  label={currentKey ? "Préfixe de votre clé active :" : "Aucune clé active :"}
                 />
-                <CopyButton
-                  text={snippets[0].code}
-                  label="Copier l'exemple cURL :"
-                />
+                <CopyButton text={snippets[0].code} label="Copier l'exemple cURL :" />
               </div>
             </div>
           </Panel>
@@ -221,127 +249,111 @@ export default function CliPage() {
           <Panel>
             <PanelHeader
               title="Clés API"
-              description="Créez, faites tourner ou révoquez vos identifiants."
+              description="Créez une clé pour votre CLI puis révoquez celles qui ne sont plus utilisées."
               icon={<KeyRound size={18} />}
               action={
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 px-2.5 py-1.5 font-label-sm text-[11px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
-                >
-                  <Plus size={12} />
-                  Nouvelle clé
-                </button>
+                <StatusPill tone="neutral">
+                  {apiKeys.length} clé{apiKeys.length > 1 ? "s" : ""}
+                </StatusPill>
               }
             />
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-outline-variant/20 font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-                    <th className="px-5 py-2.5 font-semibold">Nom</th>
-                    <th className="px-5 py-2.5 font-semibold">Clé</th>
-                    <th className="hidden px-5 py-2.5 font-semibold md:table-cell">Créée le</th>
-                    <th className="hidden px-5 py-2.5 font-semibold lg:table-cell">Dernière utilisation</th>
-                    <th className="px-5 py-2.5 font-semibold">Statut</th>
-                    <th className="px-5 py-2.5" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/15">
-                  {apiKeys.map((k) => (
-                    <tr key={k.name} className="font-body-sm text-[12px]">
-                      <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">{k.name}</td>
-                      <td className="whitespace-nowrap px-5 py-3 font-code text-[10px] text-on-surface-variant">
-                        {k.masked}
-                      </td>
-                      <td className="hidden whitespace-nowrap px-5 py-3 text-on-surface-variant md:table-cell">
-                        {k.created}
-                      </td>
-                      <td className="hidden whitespace-nowrap px-5 py-3 text-on-surface-variant lg:table-cell">
-                        {k.used}
-                      </td>
-                      <td className="px-5 py-3">
-                        <StatusPill tone={k.status === "active" ? "success" : "neutral"}>
-                          {k.status === "active" ? "Active" : "Révoquée"}
-                        </StatusPill>
-                      </td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            aria-label="Faire tourner la clé"
-                            disabled={k.status === "revoked"}
-                            className="rounded-lg border border-outline-variant/30 p-1.5 text-on-surface-variant transition-colors hover:border-[#FFD700]/40 hover:text-[#FFD700] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                          >
-                            <RefreshCw size={12} />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Révoquer la clé"
-                            disabled={k.status === "revoked"}
-                            className="rounded-lg border border-outline-variant/30 p-1.5 text-on-surface-variant transition-colors hover:border-red-500/40 hover:text-red-400 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </div>
-                      </td>
+            <form action={createKeyAction} className="flex flex-wrap items-end gap-3 border-b border-outline-variant/20 p-5">
+              <label className="min-w-48 flex-1">
+                <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
+                  Nom de la nouvelle clé
+                </span>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Production, CI, local..."
+                  className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 font-body-sm text-[12px] text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none"
+                />
+              </label>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFD700] px-3 py-2 font-label-sm text-[11px] font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
+              >
+                <Plus size={13} />
+                Générer une clé
+              </button>
+            </form>
+            {apiKeys.length === 0 ? (
+              <EmptyHint>Aucune clé API enregistrée sur votre compte.</EmptyHint>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-outline-variant/20 font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
+                      <th className="px-5 py-2.5 font-semibold">Nom</th>
+                      <th className="px-5 py-2.5 font-semibold">Préfixe</th>
+                      <th className="hidden px-5 py-2.5 font-semibold md:table-cell">Créée le</th>
+                      <th className="hidden px-5 py-2.5 font-semibold lg:table-cell">Dernière utilisation</th>
+                      <th className="px-5 py-2.5 font-semibold">Statut</th>
+                      <th className="px-5 py-2.5" />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/15">
+                    {apiKeys.map((key) => (
+                      <tr key={key.id} className="font-body-sm text-[12px]">
+                        <td className="whitespace-nowrap px-5 py-3 font-semibold text-on-surface">
+                          {key.name}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3 font-code text-[10px] text-on-surface-variant">
+                          {key.prefix}
+                        </td>
+                        <td className="hidden whitespace-nowrap px-5 py-3 text-on-surface-variant md:table-cell">
+                          {formatDate(key.createdAt)}
+                        </td>
+                        <td className="hidden whitespace-nowrap px-5 py-3 text-on-surface-variant lg:table-cell">
+                          {key.lastUsedAt ? formatDateTime(key.lastUsedAt) : "—"}
+                        </td>
+                        <td className="px-5 py-3">
+                          <StatusPill tone={key.revoked ? "neutral" : "success"}>
+                            {key.revoked ? "Révoquée" : "Active"}
+                          </StatusPill>
+                        </td>
+                        <td className="px-5 py-3">
+                          <div className="flex items-center justify-end">
+                            <form action={revokeKeyAction}>
+                              <input type="hidden" name="id" value={key.id} />
+                              <button
+                                type="submit"
+                                disabled={key.revoked}
+                                aria-label={`Révoquer la clé ${key.name}`}
+                                className="rounded-lg border border-outline-variant/30 p-1.5 text-on-surface-variant transition-colors hover:border-red-500/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <div className="flex items-center gap-2 border-t border-outline-variant/20 px-5 py-3 font-body-sm text-[11px] text-on-surface-variant">
               <Lock size={13} className="text-emerald-400" />
-              Les clés sont chiffrées au repos. Ne les partagez jamais dans un dépôt public.
-            </div>
-          </Panel>
-
-          <Panel>
-            <PanelHeader
-              title="Webhooks"
-              description="Recevez des événements signés sur votre endpoint."
-              icon={<Webhook size={18} />}
-              action={<StatusPill tone="success">3 actifs</StatusPill>}
-            />
-            <div className="space-y-4 p-5">
-              <CopyButton
-                text="https://api.netero.dev/v1/webhooks/alpha"
-                label="Endpoint de réception :"
-              />
-              <div>
-                <p className="mb-2 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-                  Événements abonnés
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {webhookEvents.map((e) => (
-                    <span
-                      key={e}
-                      className="rounded border border-outline-variant/30 bg-surface-container-lowest px-2 py-1 font-code text-[10px] text-on-surface-variant"
-                    >
-                      {e}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <CopyButton
-                text="whsec_8f2c91bd4a77ae102f6c3d9b"
-                label="Secret de signature :"
-              />
+              Ne partagez jamais votre clé dans un dépôt public. Utilisez une variable d&apos;environnement.
             </div>
           </Panel>
         </div>
 
         <div className="space-y-4">
           <Panel>
-            <PanelHeader title="Limites & quotas" icon={<Activity size={18} />} />
-            <div className="space-y-4 p-5">
-              {limits.map((l) => (
-                <div key={l.label}>
-                  <div className="flex items-center justify-between font-body-sm text-[12px]">
-                    <span className="text-on-surface-variant">{l.label}</span>
-                    <span className="font-semibold text-on-surface">{l.value}</span>
-                  </div>
-                  <div className="mt-1.5">
-                    <Bar value={l.percent} />
-                  </div>
+            <PanelHeader title="Identifiants du compte" icon={<Activity size={18} />} />
+            <div className="divide-y divide-outline-variant/15">
+              {[
+                { label: "Identifiant CLI", value: identifier },
+                { label: "Formule", value: planLabel(profile?.plan) },
+                { label: "Crédits", value: String(profile?.credits ?? 0) },
+                { label: "Membre depuis", value: formatDate(profile?.created_at) },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3 px-5 py-2.5">
+                  <span className="font-body-sm text-[11px] text-on-surface-variant">{row.label}</span>
+                  <span className="truncate font-code text-[10px] text-on-surface">{row.value}</span>
                 </div>
               ))}
             </div>
@@ -350,10 +362,10 @@ export default function CliPage() {
           <Panel>
             <PanelHeader title="Scopes & permissions" icon={<ShieldCheck size={18} />} />
             <ul className="space-y-2.5 p-5">
-              {scopes.map((s) => (
-                <li key={s} className="flex items-center gap-2 font-code text-[11px] text-on-surface-variant">
+              {scopes.map((scope) => (
+                <li key={scope} className="flex items-center gap-2 font-code text-[11px] text-on-surface-variant">
                   <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />
-                  {s}
+                  {scope}
                 </li>
               ))}
             </ul>
@@ -362,11 +374,11 @@ export default function CliPage() {
           <Panel>
             <PanelHeader title="Commandes CLI" icon={<Terminal size={18} />} />
             <div className="divide-y divide-outline-variant/15">
-              {commands.map((c) => (
-                <div key={c.cmd} className="px-5 py-2.5">
-                  <div className="font-code text-[11px] font-semibold text-[#FFD700]">{c.cmd}</div>
+              {commands.map((command) => (
+                <div key={command.cmd} className="px-5 py-2.5">
+                  <div className="font-code text-[11px] font-semibold text-primary-text">{command.cmd}</div>
                   <div className="mt-0.5 font-body-sm text-[10px] text-on-surface-variant">
-                    {c.description}
+                    {command.description}
                   </div>
                 </div>
               ))}
@@ -377,40 +389,24 @@ export default function CliPage() {
             <PanelHeader title="Documentation" icon={<BookOpen size={18} />} />
             <div className="divide-y divide-outline-variant/15">
               {["Guide de démarrage CLI", "Référence de l'API REST", "Exemples & SDK", "Changelog v2.4"].map(
-                (d) => (
+                (doc) => (
                   <div
-                    key={d}
-                    className="flex cursor-pointer items-center justify-between gap-2 px-5 py-3 transition-colors hover:bg-surface-container-high"
+                    key={doc}
+                    className="flex items-center justify-between gap-2 px-5 py-3 transition-colors hover:bg-surface-container-high"
                   >
-                    <span className="font-body-sm text-[12px] text-on-surface">{d}</span>
+                    <span className="font-body-sm text-[12px] text-on-surface">{doc}</span>
                     <ExternalLink size={12} className="text-on-surface-variant" />
                   </div>
                 )
               )}
             </div>
-          </Panel>
-
-          <Panel className="border-[#FFD700]/25 bg-gradient-to-br from-[#FFD700]/10 to-surface-container p-5">
-            <div className="flex items-center gap-2">
-              <Globe size={16} className="text-[#FFD700]" />
-              <h3 className="font-label-md text-[13px] font-bold text-on-surface">Statut de l&apos;API</h3>
-            </div>
-            <div className="mt-3 flex items-center justify-between font-body-sm text-[12px]">
-              <span className="text-on-surface-variant">Tous les services</span>
-              <StatusPill tone="success">Opérationnels</StatusPill>
-            </div>
-            <div className="mt-2 flex items-center justify-between font-body-sm text-[12px]">
-              <span className="text-on-surface-variant">Uptime 30 jours</span>
-              <span className="font-semibold text-emerald-400">99,98 %</span>
-            </div>
-            <button
-              type="button"
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
+            <Link
+              href="/dashboard/historique"
+              className="flex items-center justify-between border-t border-outline-variant/20 px-5 py-3 font-body-sm text-[12px] font-semibold text-primary-text transition-colors hover:bg-surface-container-high"
             >
-              <Server size={13} />
-              Voir la page de statut
+              Voir mes exécutions
               <ArrowRight size={13} />
-            </button>
+            </Link>
           </Panel>
         </div>
       </div>

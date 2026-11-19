@@ -112,7 +112,7 @@ export function ProjectsManager({
 
       {projects.length === 0 ? (
         <div className="rounded-2xl border border-outline-variant/20 bg-surface-container px-5 py-10 text-center">
-          <Boxes size={28} className="mx-auto text-[#FFD700]" />
+          <Boxes size={28} className="mx-auto text-primary-text" />
           <p className="mt-3 font-label-md text-label-md font-semibold text-on-surface">
             Aucun projet pour le moment
           </p>
@@ -139,7 +139,7 @@ function ProjectCard({ project, canEdit }: { project: UserProject; canEdit: bool
     <div className="flex flex-col rounded-2xl border border-outline-variant/20 bg-surface-container p-5 transition-colors hover:border-[#FFD700]/30 hover:bg-surface-container-high">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container-highest text-[#FFD700]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container-highest text-primary-text">
             <Boxes size={18} />
           </span>
           <div className="min-w-0">

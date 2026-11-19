@@ -88,7 +88,7 @@ async function BoilerplateDetail({
           <div className="flex flex-col gap-space-sm">
             <div className="flex flex-wrap items-center gap-space-xs">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
-                <Zap size={13} className="text-[#FFD700]" />
+                <Zap size={13} className="text-primary-text" />
                 Next.js 15 App Router
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
@@ -160,7 +160,7 @@ async function BoilerplateDetail({
                             key={f.title}
                             className="p-space-md rounded-xl flex flex-col gap-space-xs bg-surface-container border border-outline-variant/20"
                           >
-                            <div className="w-9 h-9 rounded-lg flex items-center justify-center text-[#FFD700] bg-surface-container-highest">
+                            <div className="w-9 h-9 rounded-lg flex items-center justify-center text-primary-text bg-surface-container-highest">
                               <Icon size={20} />
                             </div>
                             <h3 className="font-label-md text-label-md font-semibold text-on-surface">
@@ -180,7 +180,7 @@ async function BoilerplateDetail({
                       <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                         Structure de Code du Projet
                       </h2>
-                      <span className="font-code text-code-snippet text-[#FFD700] flex items-center gap-1">
+                      <span className="font-code text-code-snippet text-primary-text flex items-center gap-1">
                         <FolderArchive size={14} />
                         Clean Architecture standard
                       </span>
@@ -243,7 +243,7 @@ async function BoilerplateDetail({
                       sur Vercel sans accroc.
                     </p>
                     <div className="flex items-center gap-space-sm pt-space-xs">
-                      <FolderArchive size={20} className="text-[#FFD700]" />
+                      <FolderArchive size={20} className="text-primary-text" />
                       <span className="font-label-md text-label-md text-on-surface font-medium">
                         Manuel accessible immédiatement après acquisition
                       </span>

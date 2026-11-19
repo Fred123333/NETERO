@@ -18,7 +18,7 @@ export function Avatar({
     <span
       aria-label={name ?? email ?? "Avatar"}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center bg-[#FFD700]/15 font-headline-lg font-bold text-[#FFD700] bg-cover bg-center",
+        "inline-flex shrink-0 items-center justify-center bg-[#FFD700]/15 font-headline-lg font-bold text-primary-text bg-cover bg-center",
         rounded === "full" ? "rounded-full" : "rounded-2xl",
         className
       )}

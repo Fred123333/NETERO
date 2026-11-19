@@ -1,30 +1,61 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Download,
-  Heart,
-  Layers,
-  Star,
-  BookmarkCheck,
-  Compass,
-  Sparkles,
-} from "lucide-react";
-import { PageHeader, Panel, StatTile, StatusPill } from "@/components/dashboard/ui";
-import { favoriteBoilerplates } from "@/lib/data/dashboard";
+import { ArrowRight, Compass, Heart, Layers, Sparkles } from "lucide-react";
+import { EmptyHint, PageHeader, Panel, PanelHeader, StatTile, StatusPill } from "@/components/dashboard/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toggleFavorite } from "@/app/admin/actions";
+import { requireUser } from "@/lib/auth";
+import { getBoilerplates, getUserFavorites } from "@/lib/data/platform";
+import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Mes favoris — NETERO",
 };
 
-export default function FavorisPage() {
+type BoilerplateRow = Record<string, unknown>;
+
+function text(value: unknown, fallback = "—") {
+  if (typeof value === "string" && value.trim()) return value;
+  if (typeof value === "number") return String(value);
+  return fallback;
+}
+
+function stackOf(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(String) : [];
+}
+
+function priceOf(value: unknown) {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount)} €`;
+}
+
+async function removeFavoriteAction(formData: FormData) {
+  "use server";
+  const id = String(formData.get("id") ?? "");
+  if (id) await toggleFavorite(id);
+}
+
+export default async function FavorisPage() {
+  const user = await requireUser();
+  const [favoriteIds, boilerplates] = await Promise.all([
+    getUserFavorites(user.id),
+    getBoilerplates(),
+  ]);
+
+  const favorites = favoriteIds
+    .map((id) => boilerplates.find((row) => String(row.id) === id))
+    .filter((row): row is BoilerplateRow => Boolean(row));
+
+  const categories = Array.from(new Set(favorites.map((row) => text(row.category, "Autre"))));
+  const filters = ["Tous", ...categories];
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         eyebrow="Bibliothèque favoris"
         title="Mes favoris"
-        description="Retrouvez les boilerplates épinglés pour vos prochains projets. 5 templates enregistrés, prêts à être clonés et déployés."
+        description="Retrouvez les boilerplates épinglés depuis le catalogue et retirez ceux que vous n'utilisez plus."
         actions={
           <Link
             href="/dashboard/boilerplates"
@@ -36,117 +67,146 @@ export default function FavorisPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatTile label="Favoris épinglés" value="05" hint="sur 24 templates" icon={<Heart size={16} />} accent />
-        <StatTile label="Téléchargés" value="03" hint="prêts au déploiement" icon={<Download size={16} />} />
-        <StatTile label="Non consultés" value="02" hint="depuis 7 jours" icon={<BookmarkCheck size={16} />} />
-        <StatTile label="Note moyenne" value="4.9" hint="qualité vérifiée" icon={<Star size={16} />} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+        <StatTile
+          label="Favoris épinglés"
+          value={String(favorites.length)}
+          hint="sur votre compte"
+          icon={<Heart size={16} />}
+          accent
+        />
+        <StatTile
+          label="Templates disponibles"
+          value={String(boilerplates.length)}
+          hint="dans le catalogue"
+          icon={<Layers size={16} />}
+        />
+        <StatTile
+          label="Catégories couvertes"
+          value={String(categories.length)}
+          hint="parmi vos favoris"
+          icon={<Sparkles size={16} />}
+        />
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {["Tous (5)", "IA & Copilotes (2)", "SaaS B2B (2)", "Micro-services (1)"].map((f, i) => (
-          <span
-            key={f}
-            className={
-              i === 0
-                ? "cursor-pointer rounded-full border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[11px] font-semibold text-[#FFD700]"
-                : "cursor-pointer rounded-full border border-outline-variant/30 bg-surface-container-lowest px-3 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
-            }
-          >
-            {f}
-          </span>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {favoriteBoilerplates.map((b, i) => (
-          <div
-            key={b.id}
-            className="group flex flex-col rounded-2xl border border-outline-variant/20 bg-surface-container p-5 transition-colors hover:border-[#FFD700]/30 hover:bg-surface-container-high"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-label-sm text-[10px] font-semibold uppercase tracking-wide text-[#FFD700]">
-                  {b.category}
-                </p>
-                <h2 className="mt-1 font-headline-sm text-lg font-bold text-on-surface">{b.title}</h2>
-              </div>
-              <span className="rounded-lg border border-[#FFD700]/30 bg-[#FFD700]/10 p-2 text-[#FFD700]">
-                <Heart size={15} className="fill-[#FFD700]" />
-              </span>
-            </div>
-
-            <p className="mt-2 flex-1 font-body-sm text-[12px] leading-relaxed text-on-surface-variant">
-              {b.description}
-            </p>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {b.tags.map((t) => (
-                <span
-                  key={t}
-                  className="rounded border border-outline-variant/30 bg-surface-container-lowest px-1.5 py-0.5 font-code text-[10px] text-on-surface-variant"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-3 flex items-center justify-between border-t border-outline-variant/15 pt-3">
-              <span className="inline-flex items-center gap-1 font-label-sm text-[11px] font-semibold text-[#FFD700]">
-                <Star size={12} className="fill-[#FFD700]" />
-                {b.rating}
-                <span className="font-normal text-on-surface-variant">({b.reviews})</span>
-              </span>
-              {i < 3 ? (
-                <StatusPill tone="success">
-                  <CheckCircle2 size={10} />
-                  Téléchargé
-                </StatusPill>
-              ) : (
-                <StatusPill tone="warning">À explorer</StatusPill>
-              )}
-            </div>
-
-            <Link
-              href={`/dashboard/boilerplates/${b.id}`}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
-            >
-              Consulter les détails
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        ))}
-
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-outline-variant/30 bg-surface-container/50 p-6 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFD700]/10 text-[#FFD700]">
-            <Sparkles size={22} />
-          </span>
-          <h3 className="mt-3 font-label-md text-[13px] font-bold text-on-surface">
-            Envie d&apos;explorer davantage ?
-          </h3>
-          <p className="mt-1 font-body-sm text-[11px] text-on-surface-variant">
-            19 autres templates vous attendent dans le catalogue complet.
+      {favorites.length === 0 ? (
+        <Panel className="p-10 text-center">
+          <Heart size={30} className="mx-auto text-primary-text" />
+          <h2 className="mt-4 font-headline-sm text-headline-sm font-bold text-on-surface">
+            Aucun favori pour le moment
+          </h2>
+          <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
+            Parcourez le catalogue des boilerplates et épinglez les modèles qui vous intéressent.
           </p>
           <Link
             href="/dashboard/boilerplates"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
-            <Layers size={14} />
-            Voir tout le catalogue
+            <Layers size={16} />
+            Voir le catalogue des boilerplates
           </Link>
-        </div>
-      </div>
+        </Panel>
+      ) : (
+        <Tabs defaultValue="Tous">
+          <Panel className="p-4 sm:p-5">
+            <TabsList variant="line" className="h-auto gap-1 bg-transparent p-0">
+              {filters.map((category) => (
+                <TabsTrigger
+                  key={category}
+                  value={category}
+                  className="h-8 rounded-full border border-outline-variant/30 bg-surface-container-lowest px-3 font-label-sm text-[11px] font-medium text-on-surface-variant data-[active]:border-[#FFD700]/40 data-[active]:bg-[#FFD700]/10 data-[active]:text-primary-text"
+                >
+                  {category}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Panel>
 
-      <Panel className="p-5">
-        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h3 className="font-label-md text-[13px] font-bold text-on-surface">Synchronisation cloud</h3>
-            <p className="font-body-sm text-[12px] text-on-surface-variant">
-              Vos favoris sont synchronisés sur tous vos appareils via le compte Pro.
-            </p>
-          </div>
-          <StatusPill tone="success">Synchronisé</StatusPill>
-        </div>
+          {filters.map((category) => {
+            const rows = category === "Tous" ? favorites : favorites.filter((row) => text(row.category, "Autre") === category);
+            return (
+              <TabsContent key={category} value={category} className="outline-none">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {rows.map((b) => {
+                    const stack = stackOf(b.stack);
+                    const categoryLabel = text(b.category, "Autre");
+                    return (
+                      <div
+                        key={String(b.id)}
+                        className="group flex flex-col rounded-2xl border border-outline-variant/20 bg-surface-container p-5 transition-colors hover:border-[#FFD700]/30 hover:bg-surface-container-high"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-label-sm text-[10px] font-semibold uppercase tracking-wide text-primary-text">
+                              {categoryLabel}
+                            </p>
+                            <h2 className="mt-1 font-headline-sm text-lg font-bold text-on-surface">
+                              {text(b.title, "Boilerplate")}
+                            </h2>
+                          </div>
+                          <span className="rounded-lg border border-[#FFD700]/30 bg-[#FFD700]/10 p-2 text-primary-text">
+                            <Heart size={15} className="fill-[#FFD700]" />
+                          </span>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {stack.map((item) => (
+                            <span
+                              key={item}
+                              className="rounded border border-outline-variant/30 bg-surface-container-lowest px-1.5 py-0.5 font-code text-[10px] text-on-surface-variant"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-outline-variant/15 pt-3 font-body-sm text-[11px] text-on-surface-variant">
+                          <span className="font-code text-[10px]">{text(b.version, "—")}</span>
+                          <span>{text(b.tag)}</span>
+                          <StatusPill tone="neutral">{priceOf(b.price)}</StatusPill>
+                        </div>
+                        <div className="mt-2 font-body-sm text-[10px] text-on-surface-variant">
+                          {text(b.status, "Statut inconnu")} • {text(b.clones, "0")} clones • maj le{" "}
+                          {formatDate(text(b.updated_at, ""))}
+                        </div>
+
+                        <div className="mt-3 flex items-center gap-2">
+                          <Link
+                            href={`/dashboard/boilerplates/${String(b.id)}`}
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
+                          >
+                            Consulter les détails
+                            <ArrowRight size={14} />
+                          </Link>
+                          <form action={removeFavoriteAction}>
+                            <input type="hidden" name="id" value={String(b.id)} />
+                            <button
+                              type="submit"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-2 font-label-sm text-[12px] font-semibold text-red-400 transition-colors hover:bg-red-500/10 cursor-pointer"
+                            >
+                              <Heart size={13} />
+                              Retirer
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </TabsContent>
+            );
+          })}
+        </Tabs>
+      )}
+
+      <Panel>
+        <PanelHeader
+          title="Synchronisation"
+          description="Vos favoris sont enregistrés dans votre compte et partagés entre vos appareils."
+          icon={<Sparkles size={18} />}
+          action={<StatusPill tone="success">{favorites.length} favori(s)</StatusPill>}
+        />
+        <EmptyHint>Les modifications apportées à vos favoris sont enregistrées immédiatement.</EmptyHint>
       </Panel>
     </div>
   );

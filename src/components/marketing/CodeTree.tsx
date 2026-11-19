@@ -47,10 +47,10 @@ export function CodeTree() {
               <Icon
                 size={15}
                 className={`mr-1.5 shrink-0 ${
-                  isFolder ? "text-[#FFD700]" : "text-on-surface-variant"
+                  isFolder ? "text-primary-text" : "text-on-surface-variant"
                 }`}
               />
-              <span className={isFolder && l.bold ? "font-bold text-[#FFD700]" : ""}>
+              <span className={isFolder && l.bold ? "font-bold text-primary-text" : ""}>
                 {l.name}
               </span>
               <span className="ml-2 text-on-surface-variant text-[11px]">

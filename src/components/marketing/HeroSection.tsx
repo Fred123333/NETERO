@@ -11,7 +11,7 @@ const metrics = [
 
 export function HeroSection() {
   return (
-    <section className="relative w-full overflow-hidden px-gutter pt-space-xl pb-28">
+    <section suppressHydrationWarning className="relative w-full overflow-hidden px-gutter pt-space-xl pb-28">
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-180 h-90 bg-surface-container-highest/60 blur-[140px] pointer-events-none rounded-full" />
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
         {/* Badge release */}

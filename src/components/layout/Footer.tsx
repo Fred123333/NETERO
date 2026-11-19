@@ -65,7 +65,7 @@ function FooterInner() {
               <a
                 key={i}
                 href="#"
-                className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-[#FFD700] hover:bg-surface-container-high transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary-text hover:bg-surface-container-high transition-colors cursor-pointer"
               >
                 <Icon size={18} />
               </a>
@@ -88,7 +88,7 @@ function FooterInner() {
                       "transition-colors",
                       pathname === l.href
                         ? "text-yellow-400 font-semibold"
-                        : "text-on-surface-variant hover:text-[#FFD700]"
+                        : "text-on-surface-variant hover:text-primary-text"
                     )}
                   >
                     {l.label}
@@ -110,7 +110,7 @@ function FooterInner() {
               "transition-colors",
               pathname === "/conditions-utilisation"
                 ? "text-yellow-400 font-semibold"
-                : "hover:text-[#FFD700]"
+                : "hover:text-primary-text"
             )}
           >
             Conditions
@@ -122,7 +122,7 @@ function FooterInner() {
               "transition-colors",
               pathname === "/politique-confidentialite"
                 ? "text-yellow-400 font-semibold"
-                : "hover:text-[#FFD700]"
+                : "hover:text-primary-text"
             )}
           >
             Vie Privée
@@ -132,7 +132,7 @@ function FooterInner() {
             aria-current={pathname === "/status" ? "page" : undefined}
             className={cn(
               "transition-colors",
-              pathname === "/status" ? "text-yellow-400 font-semibold" : "hover:text-[#FFD700]"
+              pathname === "/status" ? "text-yellow-400 font-semibold" : "hover:text-primary-text"
             )}
           >
             Status des services

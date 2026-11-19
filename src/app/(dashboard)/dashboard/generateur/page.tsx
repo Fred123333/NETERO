@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Cpu,
   Database,
   Globe,
+  History,
   KeyRound,
   Palette,
   ShieldCheck,
@@ -18,7 +20,14 @@ import {
   Zap,
 } from "lucide-react";
 import { PageHeader, Panel, PanelHeader, StatusPill } from "@/components/dashboard/ui";
+import { createGenerationRun } from "@/app/admin/actions";
+import { getCurrentProfile, requireUser } from "@/lib/auth";
+import { getUserRuns } from "@/lib/data/platform";
+import { getUserProjects } from "@/lib/data/user";
+import { planLabel } from "@/lib/format";
+import { connection } from "next/server";
 
+export const instant = false;
 export const metadata: Metadata = {
   title: "Générateur IA — NETERO",
 };
@@ -26,7 +35,7 @@ export const metadata: Metadata = {
 const steps = [
   { step: "01", title: "Spécification & prompt", state: "done" },
   { step: "02", title: "Architecture & paramètres", state: "active" },
-  { step: "03", title: "Génération & déploiement", state: "todo" },
+  { step: "03", title: "Génération & historique", state: "todo" },
 ];
 
 const architectures = [
@@ -34,34 +43,30 @@ const architectures = [
     title: "SaaS B2B Multi-Tenant",
     description: "Organisations isolées, facturation récurrente et rôles avancés.",
     icon: Boxes,
-    active: true,
   },
   {
     title: "E-commerce Headless",
     description: "Catalogue, panier persistant et paiements Stripe Connect.",
     icon: Store,
-    active: false,
   },
   {
     title: "IA & Copilote Agentic",
     description: "Streaming LLM, RAG vectoriel et orchestration d'agents.",
     icon: BrainCircuit,
-    active: false,
   },
   {
     title: "API & Micro-services",
     description: "Passerelle Edge, rate limiting et documentation OpenAPI.",
     icon: Globe,
-    active: false,
   },
 ];
 
 const stackRows = [
-  { label: "Framework Core", value: "Next.js 15.2 App Router", icon: Cpu },
-  { label: "Base de données & ORM", value: "PostgreSQL 16 + Prisma ORM", icon: Database },
+  { label: "Framework Core", value: "Next.js App Router", icon: Cpu },
+  { label: "Base de données & ORM", value: "PostgreSQL + Prisma ORM", icon: Database },
   { label: "Passerelle de paiement", value: "Stripe Billing (abonnements)", icon: KeyRound },
-  { label: "Authentification", value: "Auth.js v5 (OAuth + magic link)", icon: ShieldCheck },
-  { label: "Styling & UI", value: "Tailwind v4 + shadcn/ui", icon: Palette },
+  { label: "Authentification", value: "Supabase Auth", icon: ShieldCheck },
+  { label: "Styling & UI", value: "Tailwind CSS", icon: Palette },
   { label: "Emails transactionnels", value: "Resend + React Email", icon: Terminal },
 ];
 
@@ -70,23 +75,8 @@ const modules = [
   { label: "Mode sombre / clair persistant", enabled: true },
   { label: "RAG vectoriel (pgvector)", enabled: true },
   { label: "Webhooks Stripe signés", enabled: true },
-  { label: "Analytics temps réel (Posthog)", enabled: false },
+  { label: "Analytics temps réel", enabled: false },
   { label: "Support multi-langue (i18n)", enabled: false },
-];
-
-const config = [
-  { key: "APP_NAME", value: "TaskPulse-SaaS" },
-  { key: "RUNTIME", value: "nodejs-lts" },
-  { key: "DATABASE", value: "postgres-prisma" },
-  { key: "AUTH_ENGINE", value: "authjs-v5" },
-  { key: "STYLING", value: "tailwind-v4" },
-  { key: "MODULES", value: "rbac,rag,stripe" },
-];
-
-const recommendations = [
-  { title: "SaaS AI Copilot Starter", rating: "4.9", href: "/dashboard/boilerplates/saas-ai-copilot" },
-  { title: "B2B Multi-Tenant Platform", rating: "4.8", href: "/dashboard/boilerplates/b2b-multi-tenant" },
-  { title: "Nexus Enterprise Engine", rating: "4.9", href: "/dashboard/boilerplates/nexus-enterprise" },
 ];
 
 function Toggle({ enabled }: { enabled: boolean }) {
@@ -96,22 +86,48 @@ function Toggle({ enabled }: { enabled: boolean }) {
         enabled ? "justify-end bg-[#FFD700]" : "justify-start bg-surface-container-highest"
       }`}
     >
-      <span className={`h-4 w-4 rounded-full ${enabled ? "bg-[#171717]" : "bg-on-surface-variant"}`} />
+      <span className={`h-4 w-4 rounded-full ${enabled ? "bg-surface" : "bg-on-surface-variant"}`} />
     </span>
   );
 }
 
-export default function GenerateurPage() {
+async function generateAction(formData: FormData) {
+  "use server";
+  const prompt = String(formData.get("prompt") ?? "");
+  const projectId = String(formData.get("projectId") ?? "");
+  const result = await createGenerationRun(prompt, projectId || null);
+  if (!result.ok) {
+    redirect(`/dashboard/generateur?error=${encodeURIComponent(result.message)}`);
+  }
+  redirect("/dashboard/historique");
+}
+
+export default async function GenerateurPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string | string[] }>;
+}) {
+  await connection();
+  const user = await requireUser();
+  const [profile, projects, runs, params] = await Promise.all([
+    getCurrentProfile(),
+    getUserProjects(),
+    getUserRuns(user.id),
+    searchParams,
+  ]);
+  const error = typeof params.error === "string" ? params.error : "";
+  const credits = profile?.credits ?? 0;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         eyebrow="Pipeline de création • Stage 02 / 03"
         title="Configuration du projet IA"
-        description="Affinez l'architecture, la stack et les modules. Le moteur Netero Core compile ensuite une application Next.js 15 complète et typée."
+        description="Décrivez le projet à générer, choisissez une architecture et associez-le à l'un de vos projets. La génération est enregistrée dans votre historique."
         actions={
           <StatusPill tone="success">
             <Sparkles size={11} />
-            Netero Core v2.4
+            Moteur NETERO
           </StatusPill>
         }
       />
@@ -131,7 +147,7 @@ export default function GenerateurPage() {
                 s.state === "done"
                   ? "bg-emerald-500/15 text-emerald-400"
                   : s.state === "active"
-                    ? "bg-[#FFD700]/15 text-[#FFD700]"
+                    ? "bg-[#FFD700]/15 text-primary-text"
                     : "bg-surface-container-highest text-on-surface-variant"
               }`}
             >
@@ -154,80 +170,76 @@ export default function GenerateurPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+        <form action={generateAction} className="space-y-4 lg:col-span-2">
           <Panel>
             <PanelHeader
-              title="01 — Identité du projet"
-              description="Ces informations seront utilisées pour le package npm et le dépôt Git."
+              title="01 — Spécification du projet"
+              description="Votre prompt et le projet auquel rattacher la génération."
               icon={<Sparkles size={18} />}
             />
-            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            <div className="space-y-4 p-5">
               <label className="block">
                 <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
-                  Nom de l&apos;application
-                </span>
-                <input
-                  type="text"
-                  defaultValue="TaskPulse-SaaS"
-                  className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-body-sm text-on-surface focus:border-[#FFD700]/50 focus:outline-none"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
-                  Slug URL
-                </span>
-                <input
-                  type="text"
-                  defaultValue="taskpulse-saas"
-                  className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-code text-[12px] text-on-surface focus:border-[#FFD700]/50 focus:outline-none"
-                />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
-                  Description courte
+                  Prompt de génération
                 </span>
                 <textarea
-                  rows={2}
-                  defaultValue="SaaS de gestion de tâches d'équipe avec abonnements Stripe, rôles RBAC et assistant IA contextuel."
-                  className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-body-sm text-on-surface focus:border-[#FFD700]/50 focus:outline-none"
+                  name="prompt"
+                  rows={4}
+                  required
+                  placeholder="Décrivez l'application à générer : fonctionnalités, données, intégrations..."
+                  className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none"
                 />
               </label>
+              <label className="block">
+                <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
+                  Projet associé
+                </span>
+                <select
+                  name="projectId"
+                  defaultValue=""
+                  className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-[12px] text-on-surface focus:border-[#FFD700]/50 focus:outline-none"
+                >
+                  <option value="">Aucun projet</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {projects.length === 0 && (
+                <p className="font-body-sm text-[11px] text-on-surface-variant">
+                  Aucun projet enregistré.{" "}
+                  <Link href="/dashboard/projets" className="font-semibold text-primary-text hover:underline">
+                    Ajoutez-en un depuis la gestion des projets
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
           </Panel>
 
           <Panel>
             <PanelHeader
               title="02 — Type d'architecture"
-              description="Le choix détermine les patterns de données et les modules pré-installés."
+              description="Les patterns disponibles du moteur de génération."
               icon={<Boxes size={18} />}
             />
             <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
-              {architectures.map((a) => {
-                const Icon = a.icon;
+              {architectures.map((architecture) => {
+                const Icon = architecture.icon;
                 return (
-                  <div
-                    key={a.title}
-                    className={`cursor-pointer rounded-xl border p-4 transition-colors ${
-                      a.active
-                        ? "border-[#FFD700]/40 bg-[#FFD700]/5"
-                        : "border-outline-variant/25 bg-surface-container-lowest hover:bg-surface-container-high"
-                    }`}
-                  >
+                  <div key={architecture.title} className="rounded-xl border border-outline-variant/25 bg-surface-container-lowest p-4">
                     <div className="flex items-center justify-between">
-                      <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                          a.active
-                            ? "bg-[#FFD700]/15 text-[#FFD700]"
-                            : "bg-surface-container-high text-on-surface-variant"
-                        }`}
-                      >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-high text-primary-text">
                         <Icon size={17} />
                       </span>
-                      {a.active && <Check size={16} className="text-[#FFD700]" />}
                     </div>
-                    <h3 className="mt-3 font-label-md text-[13px] font-bold text-on-surface">{a.title}</h3>
+                    <h3 className="mt-3 font-label-md text-[13px] font-bold text-on-surface">
+                      {architecture.title}
+                    </h3>
                     <p className="mt-1 font-body-sm text-[11px] leading-relaxed text-on-surface-variant">
-                      {a.description}
+                      {architecture.description}
                     </p>
                   </div>
                 );
@@ -238,7 +250,7 @@ export default function GenerateurPage() {
           <Panel>
             <PanelHeader
               title="03 — Stack & technologies"
-              description="Modifiez chaque brique de l'architecture générée."
+              description="Briques utilisées par le moteur pour la génération."
               icon={<Cpu size={18} />}
             />
             <div className="divide-y divide-outline-variant/15">
@@ -247,7 +259,7 @@ export default function GenerateurPage() {
                 return (
                   <div key={row.label} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className="flex items-center gap-2 font-body-sm text-[12px] text-on-surface-variant">
-                      <Icon size={14} className="text-[#FFD700]" />
+                      <Icon size={14} className="text-primary-text" />
                       {row.label}
                     </span>
                     <span className="font-code text-[11px] text-on-surface sm:text-right">{row.value}</span>
@@ -260,14 +272,14 @@ export default function GenerateurPage() {
           <Panel>
             <PanelHeader
               title="04 — Modules additionnels"
-              description="Activez les fonctionnalités qui seront scaffoldées."
+              description="Fonctionnalités prises en charge par le moteur."
               icon={<Zap size={18} />}
             />
             <div className="divide-y divide-outline-variant/15">
-              {modules.map((m) => (
-                <div key={m.label} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="font-body-sm text-[12px] text-on-surface">{m.label}</span>
-                  <Toggle enabled={m.enabled} />
+              {modules.map((module) => (
+                <div key={module.label} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <span className="font-body-sm text-[12px] text-on-surface">{module.label}</span>
+                  <Toggle enabled={module.enabled} />
                 </div>
               ))}
             </div>
@@ -279,80 +291,66 @@ export default function GenerateurPage() {
               className="inline-flex items-center gap-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
             >
               <ArrowLeft size={14} />
-              Retour au prompt
+              Retour au tableau de bord
             </Link>
-            <Link
-              href="/dashboard/projets"
+            <button
+              type="submit"
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FFD700] px-5 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 sm:w-auto cursor-pointer"
             >
               <Sparkles size={16} />
-              Lancer la génération IA — 3 crédits
-            </Link>
+              Lancer la génération IA
+            </button>
           </div>
-        </div>
+        </form>
 
         <div className="space-y-4">
+          {error && (
+            <Panel className="border-red-500/30 bg-red-500/5">
+              <div className="p-5">
+                <p className="font-label-md text-[13px] font-bold text-red-400">Génération impossible</p>
+                <p className="mt-1 font-body-sm text-[12px] text-on-surface-variant">{error}</p>
+              </div>
+            </Panel>
+          )}
+
           <Panel className="border-[#FFD700]/25">
             <PanelHeader
-              title="Configuration granulaire"
-              description="Aperçu temps réel des variables générées."
+              title="Votre compte"
+              description="Informations enregistrées sur votre profil."
               icon={<Terminal size={18} />}
-              action={<StatusPill tone="warning">Live</StatusPill>}
             />
             <div className="space-y-2 p-5">
-              {config.map((c) => (
+              {[
+                { key: "PLAN", value: planLabel(profile?.plan) },
+                { key: "CREDITS", value: String(credits) },
+                { key: "PROJETS", value: String(projects.length) },
+                { key: "GENERATIONS", value: String(runs.length) },
+              ].map((row) => (
                 <div
-                  key={c.key}
+                  key={row.key}
                   className="flex items-center justify-between gap-2 rounded-lg border border-outline-variant/20 bg-surface-container-lowest px-2.5 py-1.5"
                 >
-                  <span className="font-code text-[10px] text-[#FFD700]">{c.key}</span>
-                  <span className="truncate font-code text-[10px] text-on-surface-variant">{c.value}</span>
+                  <span className="font-code text-[10px] text-primary-text">{row.key}</span>
+                  <span className="truncate font-code text-[10px] text-on-surface-variant">{row.value}</span>
                 </div>
               ))}
             </div>
           </Panel>
 
           <Panel>
-            <PanelHeader title="Estimation de génération" icon={<Zap size={18} />} />
-            <div className="space-y-3 p-5">
-              <div className="flex items-center justify-between font-body-sm text-[12px]">
-                <span className="text-on-surface-variant">Coût de génération</span>
-                <span className="font-semibold text-[#FFD700]">3 crédits</span>
-              </div>
-              <div className="flex items-center justify-between font-body-sm text-[12px]">
-                <span className="text-on-surface-variant">Solde disponible</span>
-                <span className="font-semibold text-on-surface">85 / 100</span>
-              </div>
-              <div className="flex items-center justify-between font-body-sm text-[12px]">
-                <span className="text-on-surface-variant">Temps estimé</span>
-                <span className="font-semibold text-on-surface">~ 45 s</span>
-              </div>
-              <div className="flex items-center justify-between font-body-sm text-[12px]">
-                <span className="text-on-surface-variant">Recharge auto</span>
-                <StatusPill tone="success">Active</StatusPill>
-              </div>
-              <div className="rounded-lg border border-outline-variant/20 bg-surface-container-lowest px-3 py-2 font-body-sm text-[11px] text-on-surface-variant">
-                Moteur : Netero-Engine v2.4 — Next.js 15 Deep Architect
-              </div>
-            </div>
-          </Panel>
-
-          <Panel>
-            <PanelHeader title="Gabarits recommandés" icon={<Sparkles size={18} />} />
-            <div className="divide-y divide-outline-variant/15">
-              {recommendations.map((r) => (
-                <Link
-                  key={r.title}
-                  href={r.href}
-                  className="flex items-center justify-between gap-2 px-5 py-3 transition-colors hover:bg-surface-container-high cursor-pointer"
-                >
-                  <span className="font-body-sm text-[12px] font-medium text-on-surface">{r.title}</span>
-                  <span className="inline-flex items-center gap-1 font-label-sm text-[11px] font-semibold text-[#FFD700]">
-                    {r.rating}
-                    <ArrowRight size={12} />
-                  </span>
-                </Link>
-              ))}
+            <PanelHeader title="Historique des générations" icon={<History size={18} />} />
+            <div className="p-5">
+              <p className="font-body-sm text-[12px] text-on-surface-variant">
+                {runs.length} exécution{runs.length > 1 ? "s" : ""} enregistrée{runs.length > 1 ? "s" : ""}{" "}
+                sur votre compte.
+              </p>
+              <Link
+                href="/dashboard/historique"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
+              >
+                Consulter l&apos;historique
+                <ArrowRight size={13} />
+              </Link>
             </div>
           </Panel>
         </div>

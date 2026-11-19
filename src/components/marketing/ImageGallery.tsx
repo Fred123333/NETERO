@@ -22,7 +22,7 @@ export function ImageGallery({ items }: { items: GalleryItem[] }) {
         />
         {/* Icône centrale */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <ImageIcon size={64} className="text-[#FFD700]/40" strokeWidth={1.5} />
+          <ImageIcon size={64} className="text-primary-text/40" strokeWidth={1.5} />
         </div>
         {/* Overlay caption */}
         <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-transparent to-transparent flex items-end p-space-md pointer-events-none">
@@ -57,7 +57,7 @@ export function ImageGallery({ items }: { items: GalleryItem[] }) {
               type="button"
             >
               <div className="relative w-full h-full rounded overflow-hidden bg-gradient-to-br from-[#FFD700]/15 to-surface-container-highest flex items-center justify-center">
-                <ImageIcon size={28} className="text-[#FFD700]/50" strokeWidth={1.5} />
+                <ImageIcon size={28} className="text-primary-text/50" strokeWidth={1.5} />
                 <div className="absolute inset-0 bg-surface-container-lowest/40 group-hover:bg-transparent transition-colors flex items-end p-2">
                   <span className="font-label-sm text-label-sm text-on-surface drop-shadow-md">
                     {item.thumbLabel}

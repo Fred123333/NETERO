@@ -4,7 +4,7 @@ export type Tone = "success" | "warning" | "info" | "neutral" | "danger";
 
 const toneClasses: Record<Tone, string> = {
   success: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
-  warning: "bg-[#FFD700]/10 text-[#FFD700] border-[#FFD700]/25",
+  warning: "bg-[#FFD700]/10 text-primary-text border-[#FFD700]/25",
   info: "bg-sky-500/10 text-sky-400 border-sky-500/25",
   neutral: "bg-surface-container-high text-on-surface-variant border-outline-variant/30",
   danger: "bg-red-500/10 text-red-400 border-red-500/25",
@@ -47,7 +47,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <p className="font-label-sm text-label-sm font-semibold uppercase tracking-wide text-[#FFD700]">
+        <p className="font-label-sm text-label-sm font-semibold uppercase tracking-wide text-primary-text">
           {eyebrow}
         </p>
         <h1 className="mt-1 font-headline-lg text-[26px] font-bold tracking-tight text-on-surface sm:text-headline-lg">
@@ -100,7 +100,7 @@ export function PanelHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-outline-variant/20 px-5 py-4">
       <div className="flex items-start gap-2.5">
-        {icon && <span className="mt-0.5 text-[#FFD700]">{icon}</span>}
+        {icon && <span className="mt-0.5 text-primary-text">{icon}</span>}
         <div>
           <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">{title}</h2>
           {description && (
@@ -144,7 +144,7 @@ export function StatTile({
             className={cn(
               "flex h-8 w-8 items-center justify-center rounded-lg",
               accent
-                ? "bg-[#FFD700]/15 text-[#FFD700]"
+                ? "bg-[#FFD700]/15 text-primary-text"
                 : "bg-surface-container-high text-on-surface-variant"
             )}
           >

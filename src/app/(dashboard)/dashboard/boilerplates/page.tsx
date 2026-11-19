@@ -82,7 +82,7 @@ export default function BoilerplatesPage() {
               key={c}
               className={
                 i === 0
-                  ? "cursor-pointer rounded-full border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[11px] font-semibold text-[#FFD700]"
+                  ? "cursor-pointer rounded-full border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[11px] font-semibold text-primary-text"
                   : "cursor-pointer rounded-full border border-outline-variant/30 bg-surface-container-lowest px-3 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
               }
             >
@@ -100,7 +100,7 @@ export default function BoilerplatesPage() {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-label-sm text-[10px] font-semibold uppercase tracking-wide text-[#FFD700]">
+                <p className="font-label-sm text-[10px] font-semibold uppercase tracking-wide text-primary-text">
                   {b.category}
                 </p>
                 <h2 className="mt-1 font-headline-sm text-lg font-bold text-on-surface">{b.title}</h2>
@@ -108,7 +108,7 @@ export default function BoilerplatesPage() {
               <button
                 type="button"
                 aria-label="Ajouter aux favoris"
-                className="rounded-lg border border-outline-variant/30 bg-surface-container-lowest p-2 text-on-surface-variant transition-colors hover:border-[#FFD700]/40 hover:text-[#FFD700] cursor-pointer"
+                className="rounded-lg border border-outline-variant/30 bg-surface-container-lowest p-2 text-on-surface-variant transition-colors hover:border-[#FFD700]/40 hover:text-primary-text cursor-pointer"
               >
                 <Heart size={15} />
               </button>
@@ -130,7 +130,7 @@ export default function BoilerplatesPage() {
             </div>
 
             <div className="mt-3 flex items-center justify-between border-t border-outline-variant/15 pt-3">
-              <span className="inline-flex items-center gap-1 font-label-sm text-[11px] font-semibold text-[#FFD700]">
+              <span className="inline-flex items-center gap-1 font-label-sm text-[11px] font-semibold text-primary-text">
                 <Star size={12} className="fill-[#FFD700]" />
                 {b.rating}
                 <span className="font-normal text-on-surface-variant">({b.reviews})</span>
@@ -166,7 +166,7 @@ export default function BoilerplatesPage() {
           >
             Précédent
           </button>
-          <span className="rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-[#FFD700]">
+          <span className="rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-primary-text">
             1
           </span>
           <span className="rounded-lg border border-outline-variant/30 px-3 py-1.5 font-label-sm text-[12px] text-on-surface-variant cursor-pointer hover:bg-surface-container-high">

@@ -9,7 +9,7 @@ export const adminToneClasses: Record<AdminTone, string> = {
   warning: "border-amber-500/25 bg-amber-500/10 text-amber-300",
   danger: "border-red-500/25 bg-red-500/10 text-red-300",
   info: "border-sky-500/25 bg-sky-500/10 text-sky-300",
-  neutral: "border-white/10 bg-white/[0.04] text-on-surface-variant",
+  neutral: "border-outline-variant/35 bg-surface-container text-on-surface-variant",
 };
 
 export function AdminBadge({
@@ -92,8 +92,8 @@ export function AdminKpiCard({
       className={cn(
         "relative overflow-hidden rounded-xl border p-4",
         accent
-          ? "border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 to-[#201F1F]"
-          : "border-white/10 bg-[#201F1F]"
+          ? "border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 to-surface-container"
+          : "border-outline-variant/35 bg-surface-container"
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -104,7 +104,7 @@ export function AdminKpiCard({
           <span
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
-              accent ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-on-surface-variant"
+              accent ? "bg-emerald-500/15 text-emerald-300" : "bg-surface-container-high text-on-surface-variant"
             )}
           >
             {icon}
@@ -141,7 +141,7 @@ export function AdminPanel({
   id?: string;
 }) {
   return (
-    <div id={id} className={cn("rounded-xl border border-white/10 bg-[#201F1F]", className)}>
+    <div id={id} className={cn("rounded-xl border border-outline-variant/35 bg-surface-container", className)}>
       {children}
     </div>
   );
@@ -198,10 +198,10 @@ export function AdminButton({
       className={cn(
         "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
         size === "sm" ? "h-8 px-2.5 text-[11px]" : "h-9 px-3.5 text-[12px]",
-        variant === "primary" && "bg-white text-[#171717] hover:bg-white/90",
+        variant === "primary" && "bg-primary-container text-[#171717] hover:bg-primary-fixed-dim",
         variant === "secondary" &&
-          "border border-white/10 bg-[#201F1F] text-on-surface hover:border-white/20 hover:bg-[#2A2A2A]",
-        variant === "ghost" && "text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface",
+          "border border-outline-variant/35 bg-surface-container text-on-surface hover:border-outline-variant/45 hover:bg-surface-container-high",
+        variant === "ghost" && "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
         variant === "danger" && "border border-red-500/25 bg-red-500/10 text-red-300 hover:bg-red-500/20",
         className
       )}
@@ -219,7 +219,7 @@ export function AdminInput({
   return (
     <input
       className={cn(
-        "h-9 w-full rounded-lg border border-white/10 bg-[#1C1B1B] px-3 text-[12px] text-on-surface placeholder:text-on-surface-variant/70 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/30",
+        "h-9 w-full rounded-lg border border-outline-variant/35 bg-surface-container-low px-3 text-[12px] text-on-surface placeholder:text-on-surface-variant/70 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/30",
         className
       )}
       {...props}
@@ -235,7 +235,7 @@ export function AdminSelect({
   return (
     <select
       className={cn(
-        "h-9 rounded-lg border border-white/10 bg-[#1C1B1B] px-2.5 text-[11px] text-on-surface-variant focus:border-emerald-500/40 focus:outline-none",
+        "h-9 rounded-lg border border-outline-variant/35 bg-surface-container-low px-2.5 text-[11px] text-on-surface-variant focus:border-emerald-500/40 focus:outline-none",
         className
       )}
       {...props}
@@ -266,8 +266,8 @@ export function AdminTabs<T extends string>({
           className={cn(
             "rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors",
             value === tab.value
-              ? "border-white/15 bg-white/10 text-on-surface"
-              : "border-transparent text-on-surface-variant hover:bg-white/[0.05] hover:text-on-surface"
+              ? "border-outline-variant/40 bg-surface-container-high text-on-surface"
+              : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
           )}
         >
           {tab.label}
@@ -334,7 +334,7 @@ export function AdminModal({
         onClick={onClose}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
       />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#201F1F] p-5 shadow-2xl">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-outline-variant/35 bg-surface-container p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-[15px] font-semibold text-on-surface">{title}</h3>
@@ -344,7 +344,7 @@ export function AdminModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
           >
             <X size={15} />
           </button>
@@ -366,7 +366,7 @@ export function FieldLabel({ children }: { children: React.ReactNode }) {
 
 export function AdminProgress({ value, tone = "emerald" }: { value: number; tone?: "emerald" | "white" | "red" }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500",

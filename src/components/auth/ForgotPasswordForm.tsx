@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
       <div className="p-6 sm:p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30">
         <div className="text-center mb-space-lg">
           <h1 className="font-headline-lg text-headline-md sm:text-headline-lg font-bold text-on-surface">
-            Mot de passe <span className="text-[#FFD700]">oublié ?</span>
+            Mot de passe <span className="text-primary-text">oublié ?</span>
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-2">
             Entrez votre email pour recevoir un lien de réinitialisation.
@@ -93,7 +93,7 @@ export function ForgotPasswordForm() {
         </form>
 
         <div className="mt-space-lg pt-space-md border-t border-outline-variant/30 text-center text-body-sm text-on-surface-variant">
-          <Link href="/connexion" className="text-[#FFD700] font-semibold hover:underline">
+          <Link href="/connexion" className="text-primary-text font-semibold hover:underline">
             Retour à la connexion
           </Link>
         </div>

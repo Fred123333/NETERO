@@ -69,11 +69,11 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
             className={cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2.5 font-label-md text-label-md transition-colors cursor-pointer",
               active
-                ? "bg-[#FFD700]/10 text-[#FFD700] font-semibold"
+                ? "bg-[#FFD700]/10 text-primary-text font-semibold"
                 : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
             )}
           >
-            <Icon size={18} className={active ? "text-[#FFD700]" : ""} />
+            <Icon size={18} className={active ? "text-primary-text" : ""} />
             <span>{item.label}</span>
           </Link>
         );
@@ -111,7 +111,7 @@ function SidebarContent({
       </div>
 
       <div className="px-4 pt-4 pb-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-[11px] font-semibold uppercase tracking-wide text-[#FFD700]">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-[11px] font-semibold uppercase tracking-wide text-primary-text">
           <span className="h-1.5 w-1.5 rounded-full bg-[#FFD700]" />
           {user.plan}
         </div>
@@ -129,7 +129,7 @@ function SidebarContent({
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-[#FFD700] transition-colors hover:bg-surface-container-high"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-primary-text transition-colors hover:bg-surface-container-high"
           >
             <ShieldCheck size={16} />
             Administration
@@ -142,7 +142,7 @@ function SidebarContent({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm transition-colors cursor-pointer",
             isCli
-              ? "bg-[#FFD700]/10 text-[#FFD700] font-semibold"
+              ? "bg-[#FFD700]/10 text-primary-text font-semibold"
               : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
           )}
         >
@@ -151,7 +151,7 @@ function SidebarContent({
         </Link>
         <LogoutButton
           onDone={onNavigate}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-[#FFD700]"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary-text"
         >
           <LogOut size={16} />
           Déconnexion
@@ -230,7 +230,7 @@ function Topbar({
         </div>
 
         <div className="ml-auto md:ml-0 flex items-center gap-2">
-          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FFD700]/25 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-[#FFD700]">
+          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FFD700]/25 bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-primary-text">
             <Zap size={14} />
             {user.credits}
           </div>

@@ -99,10 +99,10 @@ export default function FonctionnalitesPage() {
       <section className="relative w-full overflow-hidden px-gutter pt-space-xl pb-20">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-surface-container-highest/60 blur-[140px] pointer-events-none rounded-full" />
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <SectionBadge label="Fonctionnalités" className="bg-transparent text-[#FFD700]" />
+          <SectionBadge label="Fonctionnalités" className="bg-transparent text-primary-text" />
           <h1 className="font-display-hero text-display-hero-mobile md:text-display-hero mt-space-md text-on-surface font-bold tracking-tight text-balance">
             Tout ce dont vous avez besoin pour{" "}
-            <span className="text-[#FFD700]">expédier vite.</span>
+            <span className="text-primary-text">expédier vite.</span>
           </h1>
           <p className="mt-space-lg font-body-lg text-body-lg text-secondary-fixed-dim max-w-2xl mx-auto text-balance">
             Une plateforme complète qui réunit l&apos;architecture Next.js 15, la
@@ -132,7 +132,7 @@ export default function FonctionnalitesPage() {
       <section className="w-full px-gutter py-space-xl bg-surface-container-lowest">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-xl mx-auto mb-space-xl">
-            <SectionBadge label="Sous le capot" className="bg-transparent text-[#FFD700]" />
+            <SectionBadge label="Sous le capot" className="bg-transparent text-primary-text" />
             <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface mt-space-xs">
               Six piliers techniques, une seule plateforme
             </h2>
@@ -143,7 +143,7 @@ export default function FonctionnalitesPage() {
                 key={f.title}
                 className="p-space-lg bg-surface-container rounded-2xl border border-outline-variant/20 shadow-md hover:bg-surface-container-high transition-colors flex flex-col"
               >
-                <div className="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-[#FFD700] mb-space-md">
+                <div className="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary-text mb-space-md">
                   <f.icon size={24} />
                 </div>
                 <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">
@@ -160,7 +160,7 @@ export default function FonctionnalitesPage() {
                     >
                       <Check
                         size={14}
-                        className="text-[#FFD700] shrink-0 mt-1"
+                        className="text-primary-text shrink-0 mt-1"
                       />
                       <span>{b}</span>
                     </li>
@@ -176,7 +176,7 @@ export default function FonctionnalitesPage() {
       <section className="w-full px-gutter py-space-xl">
         <div className="max-w-5xl mx-auto">
           <div className="text-center max-w-xl mx-auto mb-space-xl">
-            <SectionBadge label="Comparatif" className="bg-transparent text-[#FFD700]" />
+            <SectionBadge label="Comparatif" className="bg-transparent text-primary-text" />
             <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface mt-space-xs">
               Ce que vous obtenez dans chaque offre
             </h2>
@@ -192,10 +192,10 @@ export default function FonctionnalitesPage() {
                   <th className="px-space-md py-space-sm font-label-md text-label-md text-on-surface-variant">
                     Free
                   </th>
-                  <th className="px-space-md py-space-sm font-label-md text-label-md text-[#FFD700]">
+                  <th className="px-space-md py-space-sm font-label-md text-label-md text-primary-text">
                     Mensuel
                   </th>
-                  <th className="px-space-md py-space-sm font-label-md text-label-md text-[#FFD700]">
+                  <th className="px-space-md py-space-sm font-label-md text-label-md text-primary-text">
                     À vie
                   </th>
                 </tr>
@@ -211,21 +211,21 @@ export default function FonctionnalitesPage() {
                     </td>
                     <td className="px-space-md py-space-sm text-center">
                       {c.starter ? (
-                        <Check size={18} className="text-[#FFD700] mx-auto" />
+                        <Check size={18} className="text-primary-text mx-auto" />
                       ) : (
                         <span className="text-on-surface-variant/40">—</span>
                       )}
                     </td>
                     <td className="px-space-md py-space-sm text-center">
                       {c.ai ? (
-                        <Check size={18} className="text-[#FFD700] mx-auto" />
+                        <Check size={18} className="text-primary-text mx-auto" />
                       ) : (
                         <span className="text-on-surface-variant/40">—</span>
                       )}
                     </td>
                     <td className="px-space-md py-space-sm text-center">
                       {c.enterprise ? (
-                        <Check size={18} className="text-[#FFD700] mx-auto" />
+                        <Check size={18} className="text-primary-text mx-auto" />
                       ) : (
                         <span className="text-on-surface-variant/40">—</span>
                       )}
@@ -246,7 +246,7 @@ export default function FonctionnalitesPage() {
           <div className="relative z-10">
             <Sparkles
               size={32}
-              className="text-[#FFD700] mx-auto mb-space-sm"
+              className="text-primary-text mx-auto mb-space-sm"
             />
             <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface">
               Prêt à expédier votre prochain SaaS ?

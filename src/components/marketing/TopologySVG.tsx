@@ -138,7 +138,7 @@ export function TopologySVG() {
           <span>Actif</span>
         </div>
         <div className="flex items-center gap-1">
-          <Zap size={10} className="text-[#FFD700]" />
+          <Zap size={10} className="text-primary-text" />
           <span>Sub-20ms</span>
         </div>
         <div className="flex items-center gap-1">

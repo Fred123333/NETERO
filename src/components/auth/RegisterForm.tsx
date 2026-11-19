@@ -71,7 +71,7 @@ export function RegisterForm() {
       <div className="p-6 sm:p-space-xl rounded-2xl bg-surface-container border border-outline-variant/30 ">
         <div className="text-center mb-space-lg">
           <h1 className="font-headline-md text-headline-md font-bold text-balance text-on-surface sm:font-headline-lg sm:text-headline-lg">
-            Créez votre <span className="text-[#FFD700]">compte</span>
+            Créez votre <span className="text-primary-text">compte</span>
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-2">
             Rejoignez 4,800+ développeurs et expédiez vos SaaS plus vite.
@@ -160,11 +160,11 @@ export function RegisterForm() {
             />
             <span>
               J&apos;accepte les{" "}
-              <Link href="#" className="text-[#FFD700] hover:underline">
+              <Link href="#" className="text-primary-text hover:underline">
                 conditions générales
               </Link>{" "}
               et la{" "}
-              <Link href="#" className="text-[#FFD700] hover:underline">
+              <Link href="#" className="text-primary-text hover:underline">
                 politique de confidentialité
               </Link>
               .
@@ -185,7 +185,7 @@ export function RegisterForm() {
 
         <div className="mt-space-lg pt-space-md border-t border-outline-variant/30 text-center text-body-sm text-on-surface-variant">
           Déjà un compte ?{" "}
-          <Link href="/connexion" className="text-[#FFD700] font-semibold hover:underline">
+          <Link href="/connexion" className="text-primary-text font-semibold hover:underline">
             Se connecter
           </Link>
         </div>

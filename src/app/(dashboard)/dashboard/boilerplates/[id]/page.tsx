@@ -81,7 +81,7 @@ export default async function BoilerplateDetailPage({
     <div className="mx-auto max-w-7xl space-y-6">
       <Link
         href="/dashboard/boilerplates"
-        className="inline-flex items-center gap-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:text-[#FFD700] cursor-pointer"
+        className="inline-flex items-center gap-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:text-primary-text cursor-pointer"
       >
         <ArrowLeft size={14} />
         Retour au catalogue
@@ -115,7 +115,7 @@ export default async function BoilerplateDetailPage({
         <StatusPill tone="success">Production Ready</StatusPill>
         <StatusPill tone="warning">{boilerplate.version}</StatusPill>
         <StatusPill tone="neutral">Licence Pro Active</StatusPill>
-        <span className="inline-flex items-center gap-1 font-label-sm text-[12px] font-semibold text-[#FFD700]">
+        <span className="inline-flex items-center gap-1 font-label-sm text-[12px] font-semibold text-primary-text">
           <Star size={13} className="fill-[#FFD700]" />
           {boilerplate.rating}
           <span className="font-normal text-on-surface-variant">({boilerplate.reviews} avis)</span>
@@ -136,7 +136,7 @@ export default async function BoilerplateDetailPage({
               key={tab}
               className={
                 i === 0
-                  ? "rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-[#FFD700]"
+                  ? "rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-primary-text"
                   : "cursor-pointer rounded-lg px-3 py-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
               }
             >
@@ -174,7 +174,7 @@ export default async function BoilerplateDetailPage({
               {modules.map((m) => (
                 <div key={m.name} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-[#FFD700]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-primary-text">
                       <FileCode2 size={15} />
                     </span>
                     <div className="min-w-0">
@@ -251,7 +251,7 @@ export default async function BoilerplateDetailPage({
             <ul className="space-y-2.5 p-5">
               {guarantees.map((g) => (
                 <li key={g} className="flex items-start gap-2 font-body-sm text-[12px] text-on-surface-variant">
-                  <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-[#FFD700]" />
+                  <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-primary-text" />
                   {g}
                 </li>
               ))}
@@ -260,7 +260,7 @@ export default async function BoilerplateDetailPage({
 
           <Panel className="border-[#FFD700]/25 bg-gradient-to-br from-[#FFD700]/10 to-surface-container p-5">
             <div className="flex items-center gap-2">
-              <GitBranch size={16} className="text-[#FFD700]" />
+              <GitBranch size={16} className="text-primary-text" />
               <h3 className="font-label-md text-label-md font-bold text-on-surface">Code source</h3>
             </div>
             <p className="mt-1.5 font-body-sm text-[12px] text-on-surface-variant">

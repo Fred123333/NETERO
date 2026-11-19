@@ -15,7 +15,7 @@ const techBadges = [
 const systemMetrics = [
   { icon: Cpu, label: "CPU", value: "12%", color: "text-emerald-400" },
   { icon: HardDrive, label: "RAM", value: "248MB", color: "text-emerald-400" },
-  { icon: Zap, label: "Latence", value: "18.4s", color: "text-[#FFD700]" },
+  { icon: Zap, label: "Latence", value: "18.4s", color: "text-primary-text" },
   { icon: Activity, label: "Build", value: "OK", color: "text-emerald-400" },
 ];
 
@@ -60,7 +60,7 @@ export function HeroTerminal() {
         {/* Terminal (7/12) */}
         <div className="lg:col-span-7 font-code text-code-snippet text-on-surface-variant space-y-space-sm">
           <div className="text-on-surface flex items-center gap-space-xs flex-wrap">
-            <span className="text-[#FFD700]">$</span>
+            <span className="text-primary-text">$</span>
             <span className="text-on-surface font-medium">
               npx netero-cli init my-enterprise-saas --ai
             </span>
@@ -68,44 +68,44 @@ export function HeroTerminal() {
 
           <div>
             [+] Résolution des dépendances (142 packages)...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Déballage de l&apos;architecture Next.js 15 App Router...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Configuration Prisma ORM + PostgreSQL multi-schémas...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Branchement Stripe Billing & Webhooks idémpotents...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Injection de l&apos;Agent IA & Prompt Chains contextuels...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Génération des types TypeScript (strict mode)...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Configuration ESLint, Prettier & Husky...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
           <div>
             [+] Seed de la base de données de démo...{" "}
-            <span className="text-[#FFD700]">✓</span>
+            <span className="text-primary-text">✓</span>
           </div>
 
-          <div className="p-space-sm bg-surface-container-high rounded-lg text-[#FFD700] font-code text-code-snippet mt-space-md">
+          <div className="p-space-sm bg-surface-container-high rounded-lg text-primary-text font-code text-code-snippet mt-space-md">
             &gt; Prêt ! Démarrez avec: cd my-enterprise-saas &amp;&amp; pnpm dev (Port 3000)
           </div>
 
           {/* Ligne finale avec curseur */}
           <div className="flex items-center gap-2 text-on-surface-variant">
-            <span className="text-[#FFD700]">$</span>
+            <span className="text-primary-text">$</span>
             <span className="w-2 h-4 bg-[#FFD700] animate-pulse" />
           </div>
 
@@ -119,7 +119,7 @@ export function HeroTerminal() {
                 {b}
               </span>
             ))}
-            <span className="px-2 py-1 bg-[#FFD700]/10 rounded font-label-sm text-label-sm text-[#FFD700] border border-[#FFD700]/30">
+            <span className="px-2 py-1 bg-[#FFD700]/10 rounded font-label-sm text-label-sm text-primary-text border border-[#FFD700]/30">
               +12 more
             </span>
           </div>
@@ -150,7 +150,7 @@ export function HeroTerminal() {
           {/* Schéma topologie */}
           <div className="bg-surface-container rounded-xl p-space-md flex flex-col shadow-inner flex-1">
             <div className="flex items-center justify-between mb-space-sm">
-              <span className="font-label-sm text-label-sm font-semibold text-[#FFD700] uppercase tracking-wider">
+              <span className="font-label-sm text-label-sm font-semibold text-primary-text uppercase tracking-wider">
                 Topologie Scaffolding
               </span>
               <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
@@ -166,7 +166,7 @@ export function HeroTerminal() {
           {/* Footer temps */}
           <div className="pt-space-xs text-on-surface-variant font-body-sm text-body-sm flex items-center justify-between border-t border-outline-variant/20 pt-space-sm">
             <span>Temps moyen d&apos;injection</span>
-            <span className="font-code text-code-snippet text-[#FFD700] font-bold">
+            <span className="font-code text-code-snippet text-primary-text font-bold">
               &lt; 18.4s
             </span>
           </div>

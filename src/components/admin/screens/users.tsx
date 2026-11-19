@@ -92,15 +92,15 @@ function RowMenu({
         type="button"
         aria-label={`Actions pour ${user.name}`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant hover:bg-white/[0.06] hover:text-on-surface"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
       >
         <MoreHorizontal size={15} />
       </button>
       {open && (
-        <div className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-lg border border-white/10 bg-[#1C1B1B] py-1 shadow-xl">
+        <div className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-lg border border-outline-variant/35 bg-surface-container-low py-1 shadow-xl">
           <Link
             href={`/admin/utilisateurs/${user.id}`}
-            className="block px-3 py-1.5 text-[11px] text-on-surface hover:bg-white/[0.06]"
+            className="block px-3 py-1.5 text-[11px] text-on-surface hover:bg-surface-container-high"
           >
             Voir la fiche
           </Link>
@@ -111,7 +111,7 @@ function RowMenu({
               onToggleSuspend();
               setOpen(false);
             }}
-            className="block w-full px-3 py-1.5 text-left text-[11px] text-on-surface hover:bg-white/[0.06] disabled:opacity-50"
+            className="block w-full px-3 py-1.5 text-left text-[11px] text-on-surface hover:bg-surface-container-high disabled:opacity-50"
           >
             {suspended ? "Réactiver le compte" : "Suspendre le compte"}
           </button>
@@ -264,7 +264,7 @@ export function AdminUsersScreen({
       </div>
 
       <AdminPanel>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 px-4 py-3">
           <AdminTabs
             tabs={[
               { value: "Tous" as StatusFilter, label: `Tous (${users.length})` },
@@ -345,7 +345,7 @@ export function AdminUsersScreen({
             </thead>
             <tbody>
               {filtered.map((user) => (
-                <tr key={user.id} className="border-t border-white/[0.05] transition-colors hover:bg-white/[0.02]">
+                <tr key={user.id} className="border-t border-outline-variant/25 transition-colors hover:bg-surface-container-lowest">
                   <AdminTd>
                     <input
                       type="checkbox"
@@ -406,7 +406,7 @@ export function AdminUsersScreen({
           </table>
         </AdminTableShell>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/30 px-4 py-2.5">
           <p className="text-[10px] text-on-surface-variant">
             {filtered.length} résultat(s) affiché(s) sur {users.length} compte(s)
           </p>

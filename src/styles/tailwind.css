@@ -46,6 +46,11 @@
   --secondary-fixed-dim: #c8c6c5;
   --outline-variant: #4d4732;
   --error: #ffb4ab;
+  --chart-line: #ffffff;
+  --chart-grid: #2a2a2a;
+  --chart-tick: #9b9d9e;
+  --chart-surface: #171717;
+  --chart-muted: #444748;
 }
 
 .light {
@@ -89,6 +94,11 @@
   --secondary-fixed-dim: #525252;
   --outline-variant: #a3a3a3;
   --error: #dc2626;
+  --chart-line: #171717;
+  --chart-grid: #e0e0e0;
+  --chart-tick: #525252;
+  --chart-surface: #ffffff;
+  --chart-muted: #bdbdbd;
 }
 
 /* ============================================================
@@ -253,4 +263,37 @@
       transition: none !important;
     }
   }
+}
+
+.light .text-emerald-200,
+.light .text-emerald-300,
+.light .text-emerald-400,
+.light .hover\:text-emerald-200:hover,
+.light .hover\:text-emerald-300:hover {
+  color: #047857;
+}
+.light .text-sky-300,
+.light .text-sky-400 {
+  color: #0369a1;
+}
+.light .text-violet-300,
+.light .text-violet-400 {
+  color: #6d28d9;
+}
+.light .text-amber-200,
+.light .text-amber-300,
+.light .text-amber-400,
+.light .hover\:text-amber-200:hover {
+  color: #b45309;
+}
+.light .text-red-300,
+.light .text-red-400,
+.light .text-rose-400 {
+  color: #b91c1c;
+}
+.light .border-emerald-500\/20 {
+  border-color: rgb(16 185 129 / 0.35);
+}
+.light .bg-emerald-500\/10 {
+  background-color: rgb(16 185 129 / 0.12);
 }

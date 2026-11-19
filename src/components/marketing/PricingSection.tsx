@@ -8,7 +8,7 @@ export function PricingSection() {
     <section id="tarifs" className="w-full px-gutter py-space-xl bg-surface-container-lowest">
       <div className="max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-space-xl">
-          <SectionBadge label="Tarification Transparente" className="bg-transparent text-[#FFD700]" />
+          <SectionBadge label="Tarification Transparente" className="bg-transparent text-primary-text" />
           <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface mt-space-xs">
             Investissez une fois. Expédiez pour toujours.
           </h2>
@@ -45,9 +45,9 @@ export function PricingSection() {
                     className={cn(
                       "px-2 py-0.5 rounded font-label-sm text-label-sm",
                       plan.highlighted
-                        ? "bg-[#FFD700]/20 text-[#FFD700] font-semibold"
+                        ? "bg-[#FFD700]/20 text-primary-text font-semibold"
                         : plan.id === "lifetime"
-                        ? "bg-[#FFD700]/10 text-[#FFD700]"
+                        ? "bg-[#FFD700]/10 text-primary-text"
                         : "bg-surface-container-highest text-secondary-fixed-dim"
                     )}
                   >
@@ -62,7 +62,7 @@ export function PricingSection() {
                     className={cn(
                       "text-headline-lg font-bold",
                       plan.highlighted || plan.id === "lifetime"
-                        ? "text-[#FFD700]"
+                        ? "text-primary-text"
                         : "text-on-surface"
                     )}
                   >
@@ -76,7 +76,7 @@ export function PricingSection() {
                 <ul className="space-y-space-sm font-body-sm text-body-sm text-on-surface">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-space-xs">
-                      <Check size={18} className="text-[#FFD700] shrink-0 mt-0.5" />
+                      <Check size={18} className="text-primary-text shrink-0 mt-0.5" />
                       <span>{f}</span>
                     </li>
                   ))}
