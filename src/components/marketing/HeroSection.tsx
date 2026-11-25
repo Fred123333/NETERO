@@ -14,14 +14,6 @@ export function HeroSection() {
     <section suppressHydrationWarning className="relative w-full overflow-hidden px-gutter pt-space-xl pb-28">
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-180 h-90 bg-surface-container-highest/60 blur-[140px] pointer-events-none rounded-full" />
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
-        {/* Badge release */}
-        <div className="inline-flex max-w-full items-center justify-center gap-space-xs px-space-md py-1 bg-surface-container rounded-full shadow-md mb-space-lg text-center">
-          <span className="inline-block w-2 h-2 shrink-0 rounded-full bg-primary-container animate-pulse" />
-          <span className="font-label-sm text-label-sm text-primary-container font-semibold tracking-wide uppercase leading-snug">
-            NETERO ENGINE v2.4 • BOILERPLATES NEXT.JS & GÉNÉRATEUR IA
-          </span>
-        </div>
-
         {/* Titre */}
         <h1 className="font-display-hero text-display-hero-mobile md:text-display-hero max-w-4xl text-balance text-on-surface font-bold tracking-tight">
           Expédiez vos SaaS en quelques heures,{" "}
