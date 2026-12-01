@@ -25,6 +25,8 @@ import { getCurrentProfile, requireUser } from "@/lib/auth";
 import { getUserRuns } from "@/lib/data/platform";
 import { getUserProjects } from "@/lib/data/user";
 import { planLabel } from "@/lib/format";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 import { connection } from "next/server";
 
 export const instant = false;
@@ -109,6 +111,7 @@ export default async function GenerateurPage({
 }) {
   await connection();
   const user = await requireUser();
+  const t = createTranslator(await getLang());
   const [profile, projects, runs, params] = await Promise.all([
     getCurrentProfile(),
     getUserProjects(),
@@ -121,13 +124,13 @@ export default async function GenerateurPage({
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        eyebrow="Pipeline de création • Stage 02 / 03"
-        title="Configuration du projet IA"
-        description="Décrivez le projet à générer, choisissez une architecture et associez-le à l'un de vos projets. La génération est enregistrée dans votre historique."
+        eyebrow={t("Pipeline de création • Stage 02 / 03")}
+        title={t("Configuration du projet IA")}
+        description={t("Décrivez le projet à générer, choisissez une architecture et associez-le à l'un de vos projets. La génération est enregistrée dans votre historique.")}
         actions={
           <StatusPill tone="success">
             <Sparkles size={11} />
-            Moteur NETERO
+            {t("Moteur NETERO")}
           </StatusPill>
         }
       />
@@ -155,14 +158,14 @@ export default async function GenerateurPage({
             </span>
             <div className="min-w-0">
               <p className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-                Étape {s.step}
+                {t("Étape {step}", { step: s.step })}
               </p>
               <p
                 className={`truncate font-label-md text-[13px] font-semibold ${
                   s.state === "todo" ? "text-on-surface-variant" : "text-on-surface"
                 }`}
               >
-                {s.title}
+                {t(s.title)}
               </p>
             </div>
           </div>
@@ -173,33 +176,33 @@ export default async function GenerateurPage({
         <form action={generateAction} className="space-y-4 lg:col-span-2">
           <Panel>
             <PanelHeader
-              title="01 — Spécification du projet"
-              description="Votre prompt et le projet auquel rattacher la génération."
+              title={t("01 — Spécification du projet")}
+              description={t("Votre prompt et le projet auquel rattacher la génération.")}
               icon={<Sparkles size={18} />}
             />
             <div className="space-y-4 p-5">
               <label className="block">
                 <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
-                  Prompt de génération
+                  {t("Prompt de génération")}
                 </span>
                 <textarea
                   name="prompt"
                   rows={4}
                   required
-                  placeholder="Décrivez l'application à générer : fonctionnalités, données, intégrations..."
+                  placeholder={t("Décrivez l'application à générer : fonctionnalités, données, intégrations...")}
                   className="w-full resize-none rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none"
                 />
               </label>
               <label className="block">
                 <span className="mb-1.5 block font-label-sm text-[11px] font-semibold text-on-surface-variant">
-                  Projet associé
+                  {t("Projet associé")}
                 </span>
                 <select
                   name="projectId"
                   defaultValue=""
                   className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2.5 font-body-sm text-[12px] text-on-surface focus:border-[#FFD700]/50 focus:outline-none"
                 >
-                  <option value="">Aucun projet</option>
+                  <option value="">{t("Aucun projet")}</option>
                   {projects.map((project) => (
                     <option key={project.id} value={project.id}>
                       {project.name}
@@ -209,9 +212,9 @@ export default async function GenerateurPage({
               </label>
               {projects.length === 0 && (
                 <p className="font-body-sm text-[11px] text-on-surface-variant">
-                  Aucun projet enregistré.{" "}
+                  {t("Aucun projet enregistré.")}{" "}
                   <Link href="/dashboard/projets" className="font-semibold text-primary-text hover:underline">
-                    Ajoutez-en un depuis la gestion des projets
+                    {t("Ajoutez-en un depuis la gestion des projets")}
                   </Link>
                   .
                 </p>
@@ -221,8 +224,8 @@ export default async function GenerateurPage({
 
           <Panel>
             <PanelHeader
-              title="02 — Type d'architecture"
-              description="Les patterns disponibles du moteur de génération."
+              title={t("02 — Type d'architecture")}
+              description={t("Les patterns disponibles du moteur de génération.")}
               icon={<Boxes size={18} />}
             />
             <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
@@ -236,10 +239,10 @@ export default async function GenerateurPage({
                       </span>
                     </div>
                     <h3 className="mt-3 font-label-md text-[13px] font-bold text-on-surface">
-                      {architecture.title}
+                      {t(architecture.title)}
                     </h3>
                     <p className="mt-1 font-body-sm text-[11px] leading-relaxed text-on-surface-variant">
-                      {architecture.description}
+                      {t(architecture.description)}
                     </p>
                   </div>
                 );
@@ -249,8 +252,8 @@ export default async function GenerateurPage({
 
           <Panel>
             <PanelHeader
-              title="03 — Stack & technologies"
-              description="Briques utilisées par le moteur pour la génération."
+              title={t("03 — Stack & technologies")}
+              description={t("Briques utilisées par le moteur pour la génération.")}
               icon={<Cpu size={18} />}
             />
             <div className="divide-y divide-outline-variant/15">
@@ -260,7 +263,7 @@ export default async function GenerateurPage({
                   <div key={row.label} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className="flex items-center gap-2 font-body-sm text-[12px] text-on-surface-variant">
                       <Icon size={14} className="text-primary-text" />
-                      {row.label}
+                      {t(row.label)}
                     </span>
                     <span className="font-code text-[11px] text-on-surface sm:text-right">{row.value}</span>
                   </div>
@@ -271,14 +274,14 @@ export default async function GenerateurPage({
 
           <Panel>
             <PanelHeader
-              title="04 — Modules additionnels"
-              description="Fonctionnalités prises en charge par le moteur."
+              title={t("04 — Modules additionnels")}
+              description={t("Fonctionnalités prises en charge par le moteur.")}
               icon={<Zap size={18} />}
             />
             <div className="divide-y divide-outline-variant/15">
               {modules.map((module) => (
                 <div key={module.label} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="font-body-sm text-[12px] text-on-surface">{module.label}</span>
+                  <span className="font-body-sm text-[12px] text-on-surface">{t(module.label)}</span>
                   <Toggle enabled={module.enabled} />
                 </div>
               ))}
@@ -291,14 +294,14 @@ export default async function GenerateurPage({
               className="inline-flex items-center gap-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
             >
               <ArrowLeft size={14} />
-              Retour au tableau de bord
+              {t("Retour au tableau de bord")}
             </Link>
             <button
               type="submit"
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FFD700] px-5 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 sm:w-auto cursor-pointer"
             >
               <Sparkles size={16} />
-              Lancer la génération IA
+              {t("Lancer la génération IA")}
             </button>
           </div>
         </form>
@@ -307,7 +310,7 @@ export default async function GenerateurPage({
           {error && (
             <Panel className="border-red-500/30 bg-red-500/5">
               <div className="p-5">
-                <p className="font-label-md text-[13px] font-bold text-red-400">Génération impossible</p>
+                <p className="font-label-md text-[13px] font-bold text-red-400">{t("Génération impossible")}</p>
                 <p className="mt-1 font-body-sm text-[12px] text-on-surface-variant">{error}</p>
               </div>
             </Panel>
@@ -315,13 +318,13 @@ export default async function GenerateurPage({
 
           <Panel className="border-[#FFD700]/25">
             <PanelHeader
-              title="Votre compte"
-              description="Informations enregistrées sur votre profil."
+              title={t("Votre compte")}
+              description={t("Informations enregistrées sur votre profil.")}
               icon={<Terminal size={18} />}
             />
             <div className="space-y-2 p-5">
               {[
-                { key: "PLAN", value: planLabel(profile?.plan) },
+                { key: "PLAN", value: t(planLabel(profile?.plan)) },
                 { key: "CREDITS", value: String(credits) },
                 { key: "PROJETS", value: String(projects.length) },
                 { key: "GENERATIONS", value: String(runs.length) },
@@ -338,17 +341,16 @@ export default async function GenerateurPage({
           </Panel>
 
           <Panel>
-            <PanelHeader title="Historique des générations" icon={<History size={18} />} />
+            <PanelHeader title={t("Historique des générations")} icon={<History size={18} />} />
             <div className="p-5">
               <p className="font-body-sm text-[12px] text-on-surface-variant">
-                {runs.length} exécution{runs.length > 1 ? "s" : ""} enregistrée{runs.length > 1 ? "s" : ""}{" "}
-                sur votre compte.
+                {t("{count} exécution(s) enregistrée(s) sur votre compte.", { count: runs.length })}
               </p>
               <Link
                 href="/dashboard/historique"
                 className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
               >
-                Consulter l&apos;historique
+                {t("Consulter l'historique")}
                 <ArrowRight size={13} />
               </Link>
             </div>

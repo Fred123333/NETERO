@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -27,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/format";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { NeteroLogo } from "@/components/shared/NeteroLogo";
 import { UrlNotice } from "@/components/shared/UrlNotice";
 
 export interface AdminIdentity {
@@ -88,14 +88,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
   return (
     <div className="flex h-full flex-col bg-surface-container-lowest">
       <div className="flex h-16 items-center gap-2.5 px-5">
-        <Image
-          src="/images/logo-netero.png"
-          alt="NETERO"
-          width={26}
-          height={26}
-          className="h-6 w-6 object-contain"
-        />
-        <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-on-surface">NETERO</span>
+        <NeteroLogo className="h-8 w-auto" />
         <span className="rounded border border-outline-variant/40 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-on-surface-variant">
           Admin
         </span>

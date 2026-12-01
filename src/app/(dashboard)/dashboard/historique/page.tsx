@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import {
   Activity,
   CheckCircle2,
@@ -15,10 +16,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireUser } from "@/lib/auth";
 import { getUserRuns, type UserRun } from "@/lib/data/platform";
 import { formatDateTime } from "@/lib/format";
+import { createTranslator, type Translator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Historique des générations — NETERO",
 };
+
+export const instant = false;
 
 type FilterValue = "all" | "success" | "running" | "failed" | "other";
 
@@ -34,16 +39,16 @@ function filterOf(status: string): Exclude<FilterValue, "all"> {
   return toneOf(status) as Exclude<FilterValue, "all">;
 }
 
-function RunRow({ run }: { run: UserRun }) {
+function RunRow({ run, t }: { run: UserRun; t: Translator }) {
   return (
     <div className="px-5 py-4 transition-colors hover:bg-surface-container-high">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-label-md text-[13px] font-bold text-on-surface">
-              {run.prompt || "Génération sans description"}
+              {run.prompt || t("Génération sans description")}
             </span>
-            <StatusPill tone={toneOf(run.status)}>{run.status}</StatusPill>
+            <StatusPill tone={toneOf(run.status)}>{t(run.status)}</StatusPill>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="rounded border border-outline-variant/30 bg-surface-container-lowest px-1.5 py-0.5 font-code text-[10px] text-on-surface-variant">
@@ -62,11 +67,11 @@ function RunRow({ run }: { run: UserRun }) {
           </span>
           <span className="inline-flex items-center gap-1">
             <Zap size={11} className="text-primary-text" />
-            {run.credits} crédits
+            {run.credits} {t("crédits")}
           </span>
           <span className="inline-flex items-center gap-1">
             <Terminal size={11} />
-            {run.files} fichiers
+            {run.files} {t("fichiers")}
           </span>
           <span className="inline-flex items-center gap-1">
             <Activity size={11} />
@@ -83,7 +88,9 @@ export default async function HistoriquePage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
+  await connection();
   const user = await requireUser();
+  const t = createTranslator(await getLang());
   const [runs, params] = await Promise.all([getUserRuns(user.id), searchParams]);
   const query = (typeof params.q === "string" ? params.q : "").trim();
   const matchingRuns = query
@@ -101,11 +108,11 @@ export default async function HistoriquePage({
   };
 
   const filters: { value: FilterValue; label: string }[] = [
-    { value: "all", label: "Tous" },
-    { value: "success", label: "Succès" },
-    { value: "running", label: "En cours" },
-    { value: "failed", label: "Échoué" },
-    ...(counts.other > 0 ? [{ value: "other" as const, label: "Autres" }] : []),
+    { value: "all", label: t("Tous") },
+    { value: "success", label: t("Succès") },
+    { value: "running", label: t("En cours") },
+    { value: "failed", label: t("Échoué") },
+    ...(counts.other > 0 ? [{ value: "other" as const, label: t("Autres") }] : []),
   ];
 
   const filesTotal = runs.reduce((sum, run) => sum + run.files, 0);
@@ -115,35 +122,35 @@ export default async function HistoriquePage({
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        eyebrow="Logs / Historique des générations IA"
-        title="Historique des générations"
-        description="Consultez les exécutions enregistrées sur votre compte : prompts, modèles, durée, fichiers générés et consommation de crédits."
+        eyebrow={t("Logs / Historique des générations IA")}
+        title={t("Historique des générations")}
+        description={t("Consultez les exécutions enregistrées sur votre compte : prompts, modèles, durée, fichiers générés et consommation de crédits.")}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <StatTile
-          label="Générations totales"
+          label={t("Générations totales")}
           value={String(runs.length)}
-          hint="dans votre compte"
+          hint={t("dans votre compte")}
           icon={<History size={16} />}
         />
         <StatTile
-          label="Taux de réussite"
+          label={t("Taux de réussite")}
           value={successRate}
-          hint={`${successTotal} réussites`}
+          hint={t("{count} réussites", { count: successTotal })}
           icon={<CheckCircle2 size={16} />}
           accent
         />
         <StatTile
-          label="Fichiers générés"
+          label={t("Fichiers générés")}
           value={String(filesTotal)}
-          hint="toutes exécutions confondues"
+          hint={t("toutes exécutions confondues")}
           icon={<Terminal size={16} />}
         />
         <StatTile
-          label="Exécutions en cours"
+          label={t("Exécutions en cours")}
           value={String(runs.filter((run) => filterOf(run.status) === "running").length)}
-          hint="statut en cours"
+          hint={t("statut en cours")}
           icon={<Loader2 size={16} />}
         />
       </div>
@@ -172,7 +179,7 @@ export default async function HistoriquePage({
                   type="search"
                   name="q"
                   defaultValue={query}
-                  placeholder="Rechercher une exécution..."
+                  placeholder={t("Rechercher une exécution...")}
                   className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest py-2 pl-9 pr-3 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none"
                 />
               </div>
@@ -180,7 +187,7 @@ export default async function HistoriquePage({
                 type="submit"
                 className="inline-flex items-center gap-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 font-body-sm text-[12px] text-on-surface-variant transition-colors hover:bg-surface-container-high cursor-pointer"
               >
-                Rechercher
+                {t("Rechercher")}
               </button>
             </form>
           </div>
@@ -188,12 +195,12 @@ export default async function HistoriquePage({
 
         <Panel>
           <PanelHeader
-            title="Exécutions récentes"
-            description="Chaque ligne correspond à une génération enregistrée pour votre compte."
+            title={t("Exécutions récentes")}
+            description={t("Chaque ligne correspond à une génération enregistrée pour votre compte.")}
             icon={<Activity size={18} />}
             action={
               runs.length > 0 ? (
-                <StatusPill tone="success">{runs.length} exécutions</StatusPill>
+                <StatusPill tone="success">{t("{count} exécutions", { count: runs.length })}</StatusPill>
               ) : undefined
             }
           />
@@ -206,13 +213,13 @@ export default async function HistoriquePage({
                 {filtered.length === 0 ? (
                   <EmptyHint>
                     {query
-                      ? "Aucune exécution ne correspond à votre recherche."
-                      : "Aucune exécution dans cette catégorie pour le moment."}
+                      ? t("Aucune exécution ne correspond à votre recherche.")
+                      : t("Aucune exécution dans cette catégorie pour le moment.")}
                   </EmptyHint>
                 ) : (
                   <div className="divide-y divide-outline-variant/15">
                     {filtered.map((run) => (
-                      <RunRow key={run.id} run={run} />
+                      <RunRow key={run.id} run={run} t={t} />
                     ))}
                   </div>
                 )}
@@ -221,9 +228,10 @@ export default async function HistoriquePage({
           })}
           <div className="border-t border-outline-variant/15 px-5 py-3">
             <p className="font-body-sm text-[11px] text-on-surface-variant">
-              {matchingRuns.length} exécution{matchingRuns.length > 1 ? "s" : ""} affichée
-              {matchingRuns.length > 1 ? "s" : ""} sur {runs.length} enregistrée
-              {runs.length > 1 ? "s" : ""}.
+              {t("exécution(s) affichée(s) sur {total} enregistrée(s)", {
+                shown: matchingRuns.length,
+                total: runs.length,
+              })}
             </p>
           </div>
         </Panel>
@@ -231,8 +239,8 @@ export default async function HistoriquePage({
 
       <Panel className="border-outline-variant/25 bg-surface-container-lowest">
         <PanelHeader
-          title="Dernière exécution"
-          description="Détails de la génération la plus récente."
+          title={t("Dernière exécution")}
+          description={t("Détails de la génération la plus récente.")}
           icon={<Sparkles size={18} />}
         />
         {runs[0] ? (
@@ -249,14 +257,14 @@ export default async function HistoriquePage({
             ].map((item) => (
               <div key={item.label} className="rounded-xl border border-outline-variant/20 bg-surface-container p-3">
                 <div className="font-label-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-                  {item.label}
+                  {t(item.label)}
                 </div>
                 <div className="mt-1 break-words font-code text-[11px] text-on-surface">{item.value || "—"}</div>
               </div>
             ))}
           </div>
         ) : (
-          <EmptyHint>Aucune exécution enregistrée pour le moment.</EmptyHint>
+          <EmptyHint>{t("Aucune exécution enregistrée pour le moment.")}</EmptyHint>
         )}
       </Panel>
     </div>

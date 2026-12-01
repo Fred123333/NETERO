@@ -21,6 +21,8 @@ import { getCurrentProfile, requireUser, can } from "@/lib/auth";
 import { getUserRuns } from "@/lib/data/platform";
 import { getUserProjects } from "@/lib/data/user";
 import { displayName, formatDate, formatDateTime, planLabel } from "@/lib/format";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 const toneClasses: Record<string, string> = {
   success: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
@@ -41,6 +43,7 @@ export default async function DashboardPage() {
     getUserRuns(user.id),
   ]);
 
+  const t = createTranslator(await getLang());
   const credits = profile?.credits ?? 0;
   const firstName = displayName(profile).split(" ")[0];
   const allowed = can(profile, "view");
@@ -49,30 +52,30 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      label: "Projets créés",
+      label: t("Projets créés"),
       value: String(allProjects.length),
-      hint: "Dans votre workspace",
+      hint: t("Dans votre workspace"),
       icon: FolderKanban,
       accent: false,
     },
     {
-      label: "Générations IA",
+      label: t("Générations IA"),
       value: String(runs.length),
-      hint: "Exécutions enregistrées",
+      hint: t("Exécutions enregistrées"),
       icon: Activity,
       accent: false,
     },
     {
-      label: "Plan actuel",
-      value: planLabel(profile?.plan),
-      hint: profile?.role === "admin" ? "Administrateur" : "Compte utilisateur",
+      label: t("Plan actuel"),
+      value: t(planLabel(profile?.plan)),
+      hint: profile?.role === "admin" ? t("Administrateur") : t("Compte utilisateur"),
       icon: Layers,
       accent: false,
     },
     {
-      label: "Crédits IA",
+      label: t("Crédits IA"),
       value: String(credits),
-      hint: "Disponibles sur votre compte",
+      hint: t("Disponibles sur votre compte"),
       icon: Zap,
       accent: true,
     },
@@ -83,10 +86,10 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-3xl rounded-2xl border border-outline-variant/20 bg-surface-container p-8 text-center">
         <ShieldCheck size={28} className="mx-auto text-primary-text" />
         <h1 className="mt-3 font-headline-md text-headline-md font-bold text-on-surface">
-          Accès en lecture non autorisé
+          {t("Accès en lecture non autorisé")}
         </h1>
         <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
-          Votre administrateur a désactivé la consultation de ce workspace.
+          {t("Votre administrateur a désactivé la consultation de ce workspace.")}
         </p>
       </div>
     );
@@ -97,14 +100,14 @@ export default async function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <p className="font-label-sm text-label-sm font-semibold uppercase tracking-wide text-primary-text">
-            Workspace / Accueil
+            {t("Workspace / Accueil")}
           </p>
           <h1 className="mt-1 font-headline-lg text-[28px] font-bold tracking-tight text-on-surface sm:text-headline-lg">
-            Bon retour, {firstName}
+            {t("Bon retour, {name}", { name: firstName })}
           </h1>
           <p className="mt-2 max-w-2xl font-body-md text-body-md text-on-surface-variant">
-            Retrouvez vos projets, vos exécutions et vos crédits enregistrés dans votre compte{" "}
-            <span className="font-semibold text-on-surface">{planLabel(profile?.plan)}</span>.
+            {t("Retrouvez vos projets, vos exécutions et vos crédits enregistrés dans votre compte")}{" "}
+            <span className="font-semibold text-on-surface">{t(planLabel(profile?.plan))}</span>.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +115,7 @@ export default async function DashboardPage() {
             href="/dashboard/boilerplates"
             className="inline-flex items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container px-4 py-2.5 font-label-md text-label-md font-medium text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
           >
-            Explorer le catalogue
+            {t("Explorer le catalogue")}
             <ArrowUpRight size={16} />
           </Link>
           <Link
@@ -120,7 +123,7 @@ export default async function DashboardPage() {
             className="inline-flex items-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] shadow-lg transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
             <Plus size={16} />
-            Nouveau projet IA
+            {t("Nouveau projet IA")}
           </Link>
         </div>
       </div>
@@ -164,21 +167,20 @@ export default async function DashboardPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD700]/25 bg-[#FFD700]/10 px-2.5 py-1 font-label-sm text-[10px] font-semibold uppercase tracking-wide text-primary-text">
               <Sparkles size={12} />
-              Générateur d&apos;applications
+              {t("Générateur d'applications")}
             </span>
             <h2 className="mt-3 font-headline-md text-headline-md font-bold text-on-surface">
-              Décrivez votre application, NETERO la construit
+              {t("Décrivez votre application, NETERO la construit")}
             </h2>
             <p className="mt-1 max-w-2xl font-body-sm text-body-sm text-on-surface-variant">
-              Choisissez une architecture, associez un projet existant et lancez une génération. Chaque
-              exécution est enregistrée dans votre historique.
+              {t("Choisissez une architecture, associez un projet existant et lancez une génération. Chaque exécution est enregistrée dans votre historique.")}
             </p>
           </div>
           <Link
             href="/dashboard/generateur"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
-            Lancer la génération
+            {t("Lancer la génération")}
             <ArrowRight size={16} />
           </Link>
         </div>
@@ -189,17 +191,17 @@ export default async function DashboardPage() {
           <div className="flex items-center justify-between gap-2 border-b border-outline-variant/20 px-5 py-4">
             <div>
               <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">
-                Derniers projets &amp; activités
+                {t("Derniers projets & activités")}
               </h2>
               <p className="font-body-sm text-[12px] text-on-surface-variant">
-                {allProjects.length} projet{allProjects.length > 1 ? "s" : ""} dans votre workspace
+                {allProjects.length} {t(allProjects.length > 1 ? "projets" : "projet")} {t("dans votre workspace")}
               </p>
             </div>
             <Link
               href="/dashboard/projets"
               className="inline-flex items-center gap-1 font-label-sm text-[12px] font-semibold text-primary-text hover:underline"
             >
-              Voir tous les projets
+              {t("Voir tous les projets")}
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -209,16 +211,16 @@ export default async function DashboardPage() {
               <div className="px-5 py-10 text-center">
                 <FolderKanban size={26} className="mx-auto text-primary-text" />
                 <p className="mt-3 font-label-md text-label-md font-semibold text-on-surface">
-                  Aucun projet enregistré
+                  {t("Aucun projet enregistré")}
                 </p>
                 <p className="mt-1 font-body-sm text-[12px] text-on-surface-variant">
-                  Créez votre premier projet depuis la gestion des projets.
+                  {t("Créez votre premier projet depuis la gestion des projets.")}
                 </p>
                 <Link
                   href="/dashboard/projets"
                   className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
                 >
-                  Gérer les projets
+                  {t("Gérer les projets")}
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -256,7 +258,7 @@ export default async function DashboardPage() {
                         className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-label-sm text-[10px] font-semibold ${toneClasses[p.tone] ?? toneClasses.neutral}`}
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                        {p.status}
+                        {t(p.status)}
                       </span>
                       <span className="hidden items-center gap-1 font-body-sm text-[11px] text-on-surface-variant md:inline-flex">
                         <Clock size={12} />
@@ -267,7 +269,7 @@ export default async function DashboardPage() {
                         className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/40 px-2.5 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface cursor-pointer"
                       >
                         <GitBranch size={12} />
-                        Détails
+                        {t("Détails")}
                       </Link>
                     </div>
                   </div>
@@ -281,33 +283,33 @@ export default async function DashboardPage() {
           <div className="flex items-center gap-2 border-b border-outline-variant/20 px-5 py-4">
             <Activity size={16} className="text-primary-text" />
             <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">
-              Utilisation du compte
+              {t("Utilisation du compte")}
             </h2>
           </div>
           <div className="p-5">
             <div className="flex items-end justify-between">
               <div className="font-headline-lg text-3xl font-bold text-on-surface">{credits}</div>
-              <span className="font-body-sm text-[11px] text-on-surface-variant">crédits disponibles</span>
+              <span className="font-body-sm text-[11px] text-on-surface-variant">{t("crédits disponibles")}</span>
             </div>
             <ul className="mt-5 space-y-3 font-body-sm text-[12px]">
               <li className="flex items-center justify-between">
-                <span className="text-on-surface-variant">Formule</span>
-                <span className="font-semibold text-on-surface">{planLabel(profile?.plan)}</span>
+                <span className="text-on-surface-variant">{t("Formule")}</span>
+                <span className="font-semibold text-on-surface">{t(planLabel(profile?.plan))}</span>
               </li>
               <li className="flex items-center justify-between">
-                <span className="text-on-surface-variant">Générations</span>
+                <span className="text-on-surface-variant">{t("Générations")}</span>
                 <span className="font-semibold text-on-surface">{runs.length}</span>
               </li>
               <li className="flex items-center justify-between">
-                <span className="text-on-surface-variant">Projets</span>
+                <span className="text-on-surface-variant">{t("Projets")}</span>
                 <span className="font-semibold text-on-surface">{allProjects.length}</span>
               </li>
               <li className="flex items-center justify-between">
-                <span className="text-on-surface-variant">Statut du compte</span>
-                <span className="font-semibold text-on-surface capitalize">{profile?.status ?? "actif"}</span>
+                <span className="text-on-surface-variant">{t("Statut du compte")}</span>
+                <span className="font-semibold text-on-surface capitalize">{t(profile?.status ?? "actif")}</span>
               </li>
               <li className="flex items-center justify-between">
-                <span className="text-on-surface-variant">Dernière mise à jour</span>
+                <span className="text-on-surface-variant">{t("Dernière mise à jour")}</span>
                 <span className="font-semibold text-on-surface">{formatDate(profile?.updated_at)}</span>
               </li>
             </ul>
@@ -318,10 +320,10 @@ export default async function DashboardPage() {
             >
               <div>
                 <div className="font-label-sm text-[11px] font-semibold text-on-surface">
-                  Préférences du compte
+                  {t("Préférences du compte")}
                 </div>
                 <div className="font-body-sm text-[10px] text-on-surface-variant">
-                  Gérez votre profil et vos permissions
+                  {t("Gérez votre profil et vos permissions")}
                 </div>
               </div>
               <ArrowUpRight size={14} className="text-primary-text" />
@@ -334,17 +336,17 @@ export default async function DashboardPage() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <p className="font-label-sm text-[11px] uppercase tracking-wide text-primary-text">
-              Activité récente
+              {t("Activité récente")}
             </p>
             <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">
-              Vos dernières exécutions d&apos;IA
+              {t("Vos dernières exécutions d'IA")}
             </h2>
           </div>
           <Link
             href="/dashboard/historique"
             className="inline-flex items-center gap-1 font-label-sm text-[12px] font-semibold text-primary-text hover:underline"
           >
-            Voir l&apos;historique
+            {t("Voir l'historique")}
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -353,16 +355,16 @@ export default async function DashboardPage() {
             <div className="rounded-2xl border border-dashed border-outline-variant/30 bg-surface-container/50 p-8 text-center md:col-span-3">
               <Cpu size={26} className="mx-auto text-primary-text" />
               <p className="mt-3 font-label-md text-label-md font-semibold text-on-surface">
-                Aucune génération enregistrée
+                {t("Aucune génération enregistrée")}
               </p>
               <p className="mt-1 font-body-sm text-[12px] text-on-surface-variant">
-                Lancez une génération pour voir apparaître vos exécutions ici.
+                {t("Lancez une génération pour voir apparaître vos exécutions ici.")}
               </p>
               <Link
                 href="/dashboard/generateur"
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
               >
-                Ouvrir le générateur
+                {t("Ouvrir le générateur")}
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -381,14 +383,14 @@ export default async function DashboardPage() {
                   </span>
                 </div>
                 <h3 className="mt-3 line-clamp-2 font-label-md text-label-md font-bold text-on-surface">
-                  {run.prompt || "Exécution sans description"}
+                  {run.prompt || t("Exécution sans description")}
                 </h3>
                 <p className="mt-1.5 font-body-sm text-[12px] leading-relaxed text-on-surface-variant">
-                  {run.status} • {run.model}
+                  {t(run.status)} • {run.model}
                 </p>
                 <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest px-2 py-1 font-code text-[10px] text-primary-text">
                   <CheckCircle2 size={11} />
-                  {run.credits} crédits • {run.files} fichiers • {run.duration} s
+                  {run.credits} {t("crédits")} • {run.files} {t("fichiers")} • {run.duration} s
                 </div>
                 <div className="mt-2 font-body-sm text-[10px] text-on-surface-variant">
                   {formatDateTime(run.createdAt)}
@@ -403,17 +405,17 @@ export default async function DashboardPage() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <p className="font-label-sm text-[11px] uppercase tracking-wide text-primary-text">
-              Reprendre le travail
+              {t("Reprendre le travail")}
             </p>
             <h2 className="font-headline-sm text-headline-sm font-bold text-on-surface">
-              Vos projets enregistrés
+              {t("Vos projets enregistrés")}
             </h2>
           </div>
           <Link
             href="/dashboard/projets"
             className="inline-flex items-center gap-1 font-label-sm text-[12px] font-semibold text-primary-text hover:underline"
           >
-            Tous les projets
+            {t("Tous les projets")}
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -422,16 +424,16 @@ export default async function DashboardPage() {
             <div className="rounded-2xl border border-dashed border-outline-variant/30 bg-surface-container/50 p-8 text-center md:col-span-3">
               <Star size={26} className="mx-auto text-primary-text" />
               <p className="mt-3 font-label-md text-label-md font-semibold text-on-surface">
-                Aucun projet à reprendre
+                {t("Aucun projet à reprendre")}
               </p>
               <p className="mt-1 font-body-sm text-[12px] text-on-surface-variant">
-                Ajoutez un projet pour le retrouver dans le générateur et sur cette page.
+                {t("Ajoutez un projet pour le retrouver dans le générateur et sur cette page.")}
               </p>
               <Link
                 href="/dashboard/projets"
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
               >
-                Créer un projet
+                {t("Créer un projet")}
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -466,7 +468,7 @@ export default async function DashboardPage() {
                   ))}
                 </div>
                 <span className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer">
-                  Consulter les détails
+                  {t("Consulter les détails")}
                   <ArrowRight size={14} />
                 </span>
               </Link>

@@ -146,7 +146,7 @@ export function ChatWidget() {
           id="netero-chat-panel"
           role="dialog"
           aria-label="Assistant NETERO"
-          className="fixed bottom-[calc(4.75rem_+_env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto flex h-[min(28rem,calc(100dvh-7rem))] w-auto max-w-sm flex-col overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-2xl sm:bottom-40 sm:left-auto sm:right-6 sm:mx-0 sm:h-[min(32rem,calc(100dvh-13rem))] sm:w-[24rem]"
+          className="fixed bottom-[calc(8.5rem_+_env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto flex h-[min(28rem,calc(100dvh-10rem))] w-auto max-w-sm flex-col overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-2xl sm:bottom-40 sm:left-auto sm:right-6 sm:mx-0 sm:h-[min(32rem,calc(100dvh-13rem))] sm:w-[24rem]"
         >
           <header className="flex items-center justify-between gap-2 border-b border-outline-variant/40 bg-surface-container px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
             <div className="flex items-center gap-2.5">
@@ -256,7 +256,7 @@ export function ChatWidget() {
         aria-expanded={open}
         aria-controls="netero-chat-panel"
         aria-label={open ? "Fermer l'assistant NETERO" : "Ouvrir l'assistant NETERO"}
-        className="fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-xl transition-transform hover:bg-primary-fixed-dim active:scale-95 sm:bottom-24 sm:right-6 sm:h-14 sm:w-14"
+        className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-xl transition-transform hover:bg-primary-fixed-dim active:scale-95 sm:bottom-24 sm:right-6 sm:h-14 sm:w-14"
       >
         {open ? <X size={22} /> : <MessageCircle size={22} />}
       </button>

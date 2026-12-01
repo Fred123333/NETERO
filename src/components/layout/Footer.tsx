@@ -1,10 +1,10 @@
 "use client";
 
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Terminal, Code, MessageCircle } from "lucide-react";
+import { NeteroLogo } from "@/components/shared/NeteroLogo";
 import { cn } from "@/lib/utils";
 
 const columns = [
@@ -45,16 +45,7 @@ function FooterInner() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-xl">
         <div className="space-y-space-md">
           <div className="flex items-center gap-space-sm">
-            <Image
-              src="/images/logo-netero.png"
-              alt="NETERO Logo N"
-              width={28}
-              height={28}
-              className="h-7 w-auto object-contain"
-            />
-            <span className="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold uppercase">
-              NETERO
-            </span>
+            <NeteroLogo className="h-9 w-auto" />
           </div>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
             Next.js production-grade boilerplates & AI fullstack app generators conçus pour les

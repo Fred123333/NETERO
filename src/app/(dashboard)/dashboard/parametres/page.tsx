@@ -4,6 +4,8 @@ import { getCurrentProfile, getPermissions, getPreferences, can } from "@/lib/au
 import { PreferencesForm } from "@/components/dashboard/PreferencesForm";
 import { PageHeader, Panel, PanelHeader } from "@/components/dashboard/ui";
 import { displayName, formatDate, planLabel } from "@/lib/format";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 export const instant = false;
 
@@ -17,32 +19,33 @@ export default async function SettingsPage() {
   const profile = await getCurrentProfile();
   const permissions = getPermissions(profile);
   const preferences = getPreferences(profile);
+  const t = createTranslator(await getLang());
   const rights = [
-    { label: "Consulter le workspace", allowed: can(profile, "view") },
-    { label: "Modifier les données", allowed: can(profile, "edit") },
-    { label: "Ajouter du contenu", allowed: can(profile, "add") },
+    { label: t("Consulter le workspace"), allowed: can(profile, "view") },
+    { label: t("Modifier les données"), allowed: can(profile, "edit") },
+    { label: t("Ajouter du contenu"), allowed: can(profile, "add") },
   ];
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader
-        eyebrow="Workspace / Paramètres"
-        title="Préférences & permissions"
-        description="Personnalisez l'interface et consultez les droits associés à votre compte."
+        eyebrow={t("Workspace / Paramètres")}
+        title={t("Préférences & permissions")}
+        description={t("Personnalisez l'interface et consultez les droits associés à votre compte.")}
       />
 
       <Panel>
         <PanelHeader
-          title="Affichage & notifications"
-          description="Ces préférences sont enregistrées directement sur votre profil."
+          title={t("Affichage & notifications")}
+          description={t("Ces préférences sont enregistrées directement sur votre profil.")}
         />
         <PreferencesForm preferences={preferences} canEdit={can(profile, "edit")} />
       </Panel>
 
       <Panel>
         <PanelHeader
-          title="Permissions"
-          description="Droits actuellement appliqués à votre compte par l'administration."
+          title={t("Permissions")}
+          description={t("Droits actuellement appliqués à votre compte par l'administration.")}
         />
         <div className="divide-y divide-outline-variant/25 px-5">
           {rights.map((right) => (
@@ -55,7 +58,7 @@ export default async function SettingsPage() {
                     : "bg-red-500/10 text-red-400"
                 }`}
               >
-                {right.allowed ? "Autorisé" : "Refusé"}
+                {right.allowed ? t("Autorisé") : t("Refusé")}
               </span>
             </div>
           ))}
@@ -65,17 +68,17 @@ export default async function SettingsPage() {
             href={`/admin/utilisateurs/${profile.id}`}
             className="mx-5 mb-5 inline-flex rounded-lg bg-[#FFD700] px-3 py-2 font-label-sm text-[11px] font-semibold text-[#171717]"
           >
-            Gérer les permissions dans l&apos;administration
+            {t("Gérer les permissions dans l'administration")}
           </Link>
         )}
       </Panel>
 
       <Panel>
-        <PanelHeader title="Compte" description="Résumé des informations associées à votre profil." />
+        <PanelHeader title={t("Compte")} description={t("Résumé des informations associées à votre profil.")} />
         <dl className="grid gap-3 px-5 sm:grid-cols-2">
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
             <dt className="font-body-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-              Nom affiché
+              {t("Nom affiché")}
             </dt>
             <dd className="mt-1 font-label-sm text-[12px] font-semibold text-on-surface">
               {displayName(profile)}
@@ -83,7 +86,7 @@ export default async function SettingsPage() {
           </div>
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
             <dt className="font-body-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-              Formule
+              {t("Formule")}
             </dt>
             <dd className="mt-1 font-label-sm text-[12px] font-semibold text-on-surface">
               {planLabel(profile?.plan)}
@@ -91,7 +94,7 @@ export default async function SettingsPage() {
           </div>
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
             <dt className="font-body-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-              Rôle
+              {t("Rôle")}
             </dt>
             <dd className="mt-1 font-label-sm text-[12px] font-semibold capitalize text-on-surface">
               {profile?.role ?? "user"}
@@ -99,7 +102,7 @@ export default async function SettingsPage() {
           </div>
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-3">
             <dt className="font-body-sm text-[10px] uppercase tracking-wide text-on-surface-variant">
-              Crédits IA
+              {t("Crédits IA")}
             </dt>
             <dd className="mt-1 font-label-sm text-[12px] font-semibold text-on-surface">
               {profile?.credits ?? 0}
@@ -107,11 +110,14 @@ export default async function SettingsPage() {
           </div>
         </dl>
         <p className="mx-5 mt-3 pb-5 font-body-sm text-[11px] text-on-surface-variant">
-          Dernière mise à jour : {formatDate(profile?.updated_at)} · Droits actuels :{" "}
-          {Object.entries(permissions)
-            .filter(([, value]) => value)
-            .map(([key]) => key)
-            .join(", ") || "aucun"}
+          {t("Dernière mise à jour : {date} · Droits actuels : {rights}", {
+            date: formatDate(profile?.updated_at),
+            rights:
+              Object.entries(permissions)
+                .filter(([, value]) => value)
+                .map(([key]) => key)
+                .join(", ") || t("aucun"),
+          })}
         </p>
       </Panel>
     </div>

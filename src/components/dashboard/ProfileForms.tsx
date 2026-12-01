@@ -12,17 +12,19 @@ import {
   uploadAvatar,
 } from "@/app/(dashboard)/dashboard/actions";
 import { Avatar } from "@/components/dashboard/Avatar";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const initialState: ActionState = { ok: false, message: "" };
 
 function Message({ state }: { state: ActionState }) {
+  const { t } = useLanguage();
   if (!state.message) return null;
   return (
     <p
       className={`font-body-sm text-[11px] ${state.ok ? "text-emerald-400" : "text-red-400"}`}
       aria-live="polite"
     >
-      {state.message}
+      {t(state.message)}
     </p>
   );
 }
@@ -48,6 +50,7 @@ export function AvatarUpload({
   const [state, formAction, pending] = useActionState(uploadAvatar, initialState);
   const [removeState, removeAction, removing] = useActionState(removeAvatar, initialState);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { t } = useLanguage();
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -81,7 +84,7 @@ export function AvatarUpload({
               disabled={!canEdit || pending}
             >
               <Camera size={13} />
-              {pending ? "Envoi…" : "Changer la photo"}
+              {pending ? t("Envoi…") : t("Changer la photo")}
             </button>
           </form>
           <form action={removeAction}>
@@ -91,12 +94,12 @@ export function AvatarUpload({
               disabled={!canEdit || removing || !profile.avatar_url}
             >
               <Trash2 size={13} />
-              Retirer
+              {t("Retirer")}
             </button>
           </form>
         </div>
         <p className="font-body-sm text-[10px] text-on-surface-variant">
-          JPG, PNG ou WebP — 2 Mo maximum.
+          {t("JPG, PNG ou WebP — 2 Mo maximum.")}
         </p>
         <Message state={state.ok ? state : removeState} />
       </div>
@@ -106,12 +109,13 @@ export function AvatarUpload({
 
 export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: boolean }) {
   const [state, formAction, pending] = useActionState(saveProfile, initialState);
+  const { t } = useLanguage();
 
   return (
     <form action={formAction}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className={labelClass}>Nom complet</span>
+          <span className={labelClass}>{t("Nom complet")}</span>
           <input
             name="fullName"
             defaultValue={profile.full_name ?? ""}
@@ -120,7 +124,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block">
-          <span className={labelClass}>Nom d&apos;utilisateur</span>
+          <span className={labelClass}>{t("Nom d'utilisateur")}</span>
           <input
             name="username"
             defaultValue={profile.username ?? ""}
@@ -129,11 +133,11 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block">
-          <span className={labelClass}>Adresse email (affichage)</span>
+          <span className={labelClass}>{t("Adresse email (affichage)")}</span>
           <input value={profile.email ?? ""} readOnly className={`${fieldClass} opacity-70`} />
         </label>
         <label className="block">
-          <span className={labelClass}>Téléphone</span>
+          <span className={labelClass}>{t("Téléphone")}</span>
           <input
             name="phone"
             type="tel"
@@ -143,7 +147,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block">
-          <span className={labelClass}>Localisation</span>
+          <span className={labelClass}>{t("Localisation")}</span>
           <input
             name="location"
             defaultValue={profile.location ?? ""}
@@ -152,7 +156,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block">
-          <span className={labelClass}>Site web</span>
+          <span className={labelClass}>{t("Site web")}</span>
           <input
             name="website"
             type="url"
@@ -163,7 +167,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block sm:col-span-2">
-          <span className={labelClass}>Organisation</span>
+          <span className={labelClass}>{t("Organisation")}</span>
           <input
             name="organization"
             defaultValue={profile.organization ?? ""}
@@ -172,7 +176,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
           />
         </label>
         <label className="block sm:col-span-2">
-          <span className={labelClass}>Bio</span>
+          <span className={labelClass}>{t("Bio")}</span>
           <textarea
             name="bio"
             rows={3}
@@ -187,7 +191,7 @@ export function ProfileForm({ profile, canEdit }: { profile: Profiles; canEdit: 
         <Message state={state} />
         <button type="submit" className={primaryButton} disabled={!canEdit || pending}>
           <Save size={15} />
-          {pending ? "Enregistrement…" : "Enregistrer les modifications"}
+          {pending ? t("Enregistrement…") : t("Enregistrer les modifications")}
         </button>
       </div>
     </form>
@@ -208,20 +212,21 @@ export function SecurityForm({
     updatePassword,
     initialState
   );
+  const { t } = useLanguage();
 
   return (
     <div className="space-y-5">
       <form action={emailAction}>
         <p className="mb-2 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-          Changer d&apos;adresse email
+          {t("Changer d'adresse email")}
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className={labelClass}>Email actuel</span>
+            <span className={labelClass}>{t("Email actuel")}</span>
             <input value={email ?? ""} readOnly className={`${fieldClass} opacity-70`} />
           </label>
           <label className="block">
-            <span className={labelClass}>Nouvel email</span>
+            <span className={labelClass}>{t("Nouvel email")}</span>
             <input name="email" type="email" placeholder="nouveau@email.com" className={fieldClass} disabled={!canEdit} />
           </label>
         </div>
@@ -229,24 +234,24 @@ export function SecurityForm({
           <Message state={emailState} />
           <button type="submit" className={secondaryButton} disabled={!canEdit || emailPending}>
             <KeyRound size={13} />
-            Mettre à jour l&apos;email
+            {t("Mettre à jour l'email")}
           </button>
         </div>
       </form>
 
       <form action={passwordAction} className="border-t border-outline-variant/15 pt-4">
         <p className="mb-2 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-          Changer de mot de passe
+          {t("Changer de mot de passe")}
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className={labelClass}>
-              {providers.includes("email") ? "Mot de passe actuel" : "Mot de passe actuel (si défini)"}
+              {providers.includes("email") ? t("Mot de passe actuel") : t("Mot de passe actuel (si défini)")}
             </span>
             <input name="currentPassword" type="password" className={fieldClass} />
           </label>
           <label className="block">
-            <span className={labelClass}>Nouveau mot de passe</span>
+            <span className={labelClass}>{t("Nouveau mot de passe")}</span>
             <input name="newPassword" type="password" minLength={8} className={fieldClass} />
           </label>
         </div>
@@ -254,7 +259,7 @@ export function SecurityForm({
           <Message state={passwordState} />
           <button type="submit" className={secondaryButton} disabled={passwordPending}>
             <KeyRound size={13} />
-            Mettre à jour le mot de passe
+            {t("Mettre à jour le mot de passe")}
           </button>
         </div>
       </form>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { ArrowRight, Compass, Heart, Layers, Sparkles } from "lucide-react";
 import { EmptyHint, PageHeader, Panel, PanelHeader, StatTile, StatusPill } from "@/components/dashboard/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,10 +8,14 @@ import { toggleFavorite } from "@/app/admin/actions";
 import { requireUser } from "@/lib/auth";
 import { getBoilerplates, getUserFavorites } from "@/lib/data/platform";
 import { formatDate } from "@/lib/format";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Mes favoris — NETERO",
 };
+
+export const instant = false;
 
 type BoilerplateRow = Record<string, unknown>;
 
@@ -37,7 +42,9 @@ async function removeFavoriteAction(formData: FormData) {
 }
 
 export default async function FavorisPage() {
+  await connection();
   const user = await requireUser();
+  const t = createTranslator(await getLang());
   const [favoriteIds, boilerplates] = await Promise.all([
     getUserFavorites(user.id),
     getBoilerplates(),
@@ -53,38 +60,38 @@ export default async function FavorisPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        eyebrow="Bibliothèque favoris"
-        title="Mes favoris"
-        description="Retrouvez les boilerplates épinglés depuis le catalogue et retirez ceux que vous n'utilisez plus."
+        eyebrow={t("Bibliothèque favoris")}
+        title={t("Mes favoris")}
+        description={t("Retrouvez les boilerplates épinglés depuis le catalogue et retirez ceux que vous n'utilisez plus.")}
         actions={
           <Link
             href="/dashboard/boilerplates"
             className="inline-flex items-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
             <Compass size={16} />
-            Explorer le catalogue
+            {t("Explorer le catalogue")}
           </Link>
         }
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
         <StatTile
-          label="Favoris épinglés"
+          label={t("Favoris épinglés")}
           value={String(favorites.length)}
-          hint="sur votre compte"
+          hint={t("sur votre compte")}
           icon={<Heart size={16} />}
           accent
         />
         <StatTile
-          label="Templates disponibles"
+          label={t("Templates disponibles")}
           value={String(boilerplates.length)}
-          hint="dans le catalogue"
+          hint={t("dans le catalogue")}
           icon={<Layers size={16} />}
         />
         <StatTile
-          label="Catégories couvertes"
+          label={t("Catégories couvertes")}
           value={String(categories.length)}
-          hint="parmi vos favoris"
+          hint={t("parmi vos favoris")}
           icon={<Sparkles size={16} />}
         />
       </div>
@@ -93,17 +100,17 @@ export default async function FavorisPage() {
         <Panel className="p-10 text-center">
           <Heart size={30} className="mx-auto text-primary-text" />
           <h2 className="mt-4 font-headline-sm text-headline-sm font-bold text-on-surface">
-            Aucun favori pour le moment
+            {t("Aucun favori pour le moment")}
           </h2>
           <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
-            Parcourez le catalogue des boilerplates et épinglez les modèles qui vous intéressent.
+            {t("Parcourez le catalogue des boilerplates et épinglez les modèles qui vous intéressent.")}
           </p>
           <Link
             href="/dashboard/boilerplates"
             className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
             <Layers size={16} />
-            Voir le catalogue des boilerplates
+            {t("Voir le catalogue des boilerplates")}
           </Link>
         </Panel>
       ) : (
@@ -116,7 +123,7 @@ export default async function FavorisPage() {
                   value={category}
                   className="h-8 rounded-full border border-outline-variant/30 bg-surface-container-lowest px-3 font-label-sm text-[11px] font-medium text-on-surface-variant data-[active]:border-[#FFD700]/40 data-[active]:bg-[#FFD700]/10 data-[active]:text-primary-text"
                 >
-                  {category}
+                  {t(category)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -166,7 +173,7 @@ export default async function FavorisPage() {
                           <StatusPill tone="neutral">{priceOf(b.price)}</StatusPill>
                         </div>
                         <div className="mt-2 font-body-sm text-[10px] text-on-surface-variant">
-                          {text(b.status, "Statut inconnu")} • {text(b.clones, "0")} clones • maj le{" "}
+                          {t(text(b.status, "Statut inconnu"))} • {text(b.clones, "0")} {t("clones")} • {t("maj le")}{" "}
                           {formatDate(text(b.updated_at, ""))}
                         </div>
 
@@ -175,7 +182,7 @@ export default async function FavorisPage() {
                             href={`/dashboard/boilerplates/${String(b.id)}`}
                             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
                           >
-                            Consulter les détails
+                            {t("Consulter les détails")}
                             <ArrowRight size={14} />
                           </Link>
                           <form action={removeFavoriteAction}>
@@ -185,7 +192,7 @@ export default async function FavorisPage() {
                               className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-2 font-label-sm text-[12px] font-semibold text-red-400 transition-colors hover:bg-red-500/10 cursor-pointer"
                             >
                               <Heart size={13} />
-                              Retirer
+                              {t("Retirer")}
                             </button>
                           </form>
                         </div>
@@ -201,12 +208,12 @@ export default async function FavorisPage() {
 
       <Panel>
         <PanelHeader
-          title="Synchronisation"
-          description="Vos favoris sont enregistrés dans votre compte et partagés entre vos appareils."
+          title={t("Synchronisation")}
+          description={t("Vos favoris sont enregistrés dans votre compte et partagés entre vos appareils.")}
           icon={<Sparkles size={18} />}
-          action={<StatusPill tone="success">{favorites.length} favori(s)</StatusPill>}
+          action={<StatusPill tone="success">{t("{count} favori(s)", { count: favorites.length })}</StatusPill>}
         />
-        <EmptyHint>Les modifications apportées à vos favoris sont enregistrées immédiatement.</EmptyHint>
+        <EmptyHint>{t("Les modifications apportées à vos favoris sont enregistrées immédiatement.")}</EmptyHint>
       </Panel>
     </div>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import {
   Activity,
@@ -19,10 +20,14 @@ import { requireUser } from "@/lib/auth";
 import { getRuns } from "@/lib/data/platform";
 import { getUserProjects } from "@/lib/data/user";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Détail du projet — NETERO",
 };
+
+export const instant = false;
 
 function num(value: unknown) {
   const parsed = Number(value);
@@ -42,8 +47,10 @@ export default async function ProjetDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const user = await requireUser();
   const { id } = await params;
+  const t = createTranslator(await getLang());
   const [projects, runRows] = await Promise.all([getUserProjects(), getRuns()]);
 
   const project = projects.find((item) => item.id === id);
@@ -72,17 +79,17 @@ export default async function ProjetDetailPage({
         className="inline-flex items-center gap-1.5 font-label-sm text-[12px] font-medium text-on-surface-variant transition-colors hover:text-primary-text cursor-pointer"
       >
         <ArrowLeft size={14} />
-        Retour aux projets
+        {t("Retour aux projets")}
       </Link>
 
       <PageHeader
-        eyebrow="Mes projets / Détail"
+        eyebrow={t("Mes projets / Détail")}
         title={project.name}
-        description={project.description || "Aucune description enregistrée pour ce projet."}
+        description={project.description || t("Aucune description enregistrée pour ce projet.")}
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <StatusPill tone={project.tone}>{project.status}</StatusPill>
+        <StatusPill tone={project.tone}>{t(project.status)}</StatusPill>
         <StatusPill tone="warning">{project.version}</StatusPill>
         <StatusPill tone="neutral">{project.category}</StatusPill>
         <span className="inline-flex items-center gap-1.5 font-body-sm text-[11px] text-on-surface-variant">
@@ -93,28 +100,28 @@ export default async function ProjetDetailPage({
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <StatTile
-          label="Statut"
-          value={project.status}
-          hint="enregistré dans votre workspace"
+          label={t("Statut")}
+          value={t(project.status)}
+          hint={t("enregistré dans votre workspace")}
           icon={<Activity size={16} />}
           accent
         />
         <StatTile
-          label="Exécutions liées"
+          label={t("Exécutions liées")}
           value={String(runs.length)}
-          hint="générations rattachées"
+          hint={t("générations rattachées")}
           icon={<Cpu size={16} />}
         />
         <StatTile
-          label="Crédits consommés"
+          label={t("Crédits consommés")}
           value={String(creditsUsed)}
-          hint="sur ce projet"
+          hint={t("sur ce projet")}
           icon={<Zap size={16} />}
         />
         <StatTile
-          label="Version"
+          label={t("Version")}
           value={project.version}
-          hint={`mise à jour le ${formatDate(project.updatedAt)}`}
+          hint={t("mise à jour le {date}", { date: formatDate(project.updatedAt) })}
           icon={<Sparkles size={16} />}
         />
       </div>
@@ -123,22 +130,26 @@ export default async function ProjetDetailPage({
         <div className="space-y-4 lg:col-span-2">
           <Panel>
             <PanelHeader
-              title="Exécutions du projet"
-              description="Générations enregistrées avec ce projet comme cible."
+              title={t("Exécutions du projet")}
+              description={t("Générations enregistrées avec ce projet comme cible.")}
               icon={<Terminal size={18} />}
-              action={<StatusPill tone="neutral">{runs.length} exécution{runs.length > 1 ? "s" : ""}</StatusPill>}
+              action={
+                <StatusPill tone="neutral">
+                  {runs.length} {t(runs.length > 1 ? "exécutions" : "exécution")}
+                </StatusPill>
+              }
             />
             {runs.length === 0 ? (
-              <EmptyHint>Aucune exécution enregistrée pour ce projet.</EmptyHint>
+              <EmptyHint>{t("Aucune exécution enregistrée pour ce projet.")}</EmptyHint>
             ) : (
               <div className="divide-y divide-outline-variant/15">
                 {runs.map((run) => (
                   <div key={run.id} className="px-5 py-4 transition-colors hover:bg-surface-container-high">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-label-md text-[13px] font-bold text-on-surface">
-                        {run.prompt || "Génération sans description"}
+                        {run.prompt || t("Génération sans description")}
                       </span>
-                      <StatusPill tone={toneOf(run.status)}>{run.status}</StatusPill>
+                      <StatusPill tone={toneOf(run.status)}>{t(run.status)}</StatusPill>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-2 font-body-sm text-[11px] text-on-surface-variant">
                       <span className="rounded border border-outline-variant/30 bg-surface-container-lowest px-1.5 py-0.5 font-code text-[10px]">
@@ -150,11 +161,11 @@ export default async function ProjetDetailPage({
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Zap size={11} className="text-primary-text" />
-                        {run.credits} crédits
+                        {run.credits} {t("crédits")}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Terminal size={11} />
-                        {run.files} fichiers
+                        {run.files} {t("fichiers")}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Activity size={11} />
@@ -169,12 +180,12 @@ export default async function ProjetDetailPage({
 
           <Panel>
             <PanelHeader
-              title="Stack & technologies"
-              description="Technologies enregistrées sur la fiche projet."
+              title={t("Stack & technologies")}
+              description={t("Technologies enregistrées sur la fiche projet.")}
               icon={<Database size={18} />}
             />
             {project.stack.length === 0 ? (
-              <EmptyHint>Aucune technologie renseignée pour ce projet.</EmptyHint>
+              <EmptyHint>{t("Aucune technologie renseignée pour ce projet.")}</EmptyHint>
             ) : (
               <div className="grid grid-cols-2 gap-1.5 p-5 sm:grid-cols-3">
                 {project.stack.map((item) => (
@@ -193,7 +204,7 @@ export default async function ProjetDetailPage({
 
         <div className="space-y-4">
           <Panel>
-            <PanelHeader title="Informations projet" icon={<Server size={18} />} />
+            <PanelHeader title={t("Informations projet")} icon={<Server size={18} />} />
             <div className="divide-y divide-outline-variant/15">
               {[
                 { label: "Nom", value: project.name },
@@ -206,7 +217,7 @@ export default async function ProjetDetailPage({
                 { label: "Identifiant", value: project.id },
               ].map((row) => (
                 <div key={row.label} className="flex flex-col gap-1 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span className="font-body-sm text-[11px] text-on-surface-variant">{row.label}</span>
+                  <span className="font-body-sm text-[11px] text-on-surface-variant">{t(row.label)}</span>
                   <span className="break-words font-code text-[10px] text-on-surface sm:max-w-45 sm:text-right">
                     {row.value}
                   </span>
@@ -216,7 +227,7 @@ export default async function ProjetDetailPage({
           </Panel>
 
           <Panel>
-            <PanelHeader title="Activité" icon={<Activity size={18} />} />
+            <PanelHeader title={t("Activité")} icon={<Activity size={18} />} />
             <div className="divide-y divide-outline-variant/15">
               {[
                 { label: "Première génération", value: runs.length > 0 ? formatDateTime(runs[runs.length - 1].createdAt) : "—" },
@@ -224,7 +235,7 @@ export default async function ProjetDetailPage({
                 { label: "Fichiers générés", value: String(runs.reduce((sum, run) => sum + run.files, 0)) },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                  <span className="font-body-sm text-[11px] text-on-surface-variant">{row.label}</span>
+                  <span className="font-body-sm text-[11px] text-on-surface-variant">{t(row.label)}</span>
                   <span className="truncate font-code text-[10px] text-on-surface">{row.value}</span>
                 </div>
               ))}
@@ -236,7 +247,7 @@ export default async function ProjetDetailPage({
             className="flex items-center justify-center gap-1.5 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
             <Sparkles size={15} />
-            Lancer une génération
+            {t("Lancer une génération")}
           </Link>
         </div>
       </div>

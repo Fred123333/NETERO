@@ -265,6 +265,20 @@
   }
 }
 
+/* Logo Netero — variante claire uniquement en mode light */
+.netero-logo-dark {
+  display: block;
+}
+.netero-logo-light {
+  display: none;
+}
+.light .netero-logo-dark {
+  display: none;
+}
+.light .netero-logo-light {
+  display: block;
+}
+
 .light .text-emerald-200,
 .light .text-emerald-300,
 .light .text-emerald-400,

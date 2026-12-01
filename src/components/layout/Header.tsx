@@ -1,12 +1,12 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { ScrollProgress } from "./ScrollProgress";
+import { NeteroLogo } from "@/components/shared/NeteroLogo";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -103,22 +103,12 @@ export function Header() {
   return (
     // Le wrapper laisse un espace avec le haut de l'écran (top-4 / md:top-5)
     <header className="fixed top-4 md:top-5 inset-x-0 z-50 px-4 md:px-6 pointer-events-none">
-      <div className="pointer-events-auto relative max-w-7xl mx-auto overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+      <div className="pointer-events-auto relative max-w-7xl mx-auto overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest/80 backdrop-blur-xl">
         <div className="h-16 px-gutter grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-space-md">
           {/* Logo */}
           <div className="flex items-center shrink-0">
             <Link href="/" className="flex items-center gap-space-sm">
-              <Image
-                src="/images/logo-netero.png"
-                alt="NETERO Logo N"
-                width={32}
-                height={32}
-                className="h-8 w-auto object-contain"
-                priority
-              />
-              <span className="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold uppercase">
-                NETERO
-              </span>
+              <NeteroLogo className="h-7 w-auto sm:h-9 lg:h-10" />
             </Link>
           </div>
 
@@ -142,9 +132,6 @@ export function Header() {
             >
               Commencer
             </Link>
-            <div className="w-8 h-8 rounded-full bg-surface-container-high hidden sm:flex items-center justify-center shrink-0 ml-space-xs">
-              <User size={18} className="text-on-surface" />
-            </div>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}

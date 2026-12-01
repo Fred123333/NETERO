@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { getCurrentProfile } from "@/lib/auth";
 import { displayName, planLabel } from "@/lib/format";
+import { getLang } from "@/lib/i18n/server";
 
 export const instant = false;
 
@@ -12,7 +13,7 @@ export const metadata = {
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   await connection();
-  const profile = await getCurrentProfile();
+  const [profile, language] = await Promise.all([getCurrentProfile(), getLang()]);
   const user = {
     name: displayName(profile),
     email: profile?.email ?? "",
@@ -22,5 +23,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     role: profile?.role ?? "user",
   };
 
-  return <DashboardShell user={user}>{children}</DashboardShell>;
+  return (
+    <DashboardShell user={user} language={language}>
+      {children}
+    </DashboardShell>
+  );
 }

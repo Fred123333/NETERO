@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { PageHeader, Panel, StatTile, StatusPill } from "@/components/dashboard/ui";
 import { dashboardBoilerplates } from "@/lib/data/dashboard";
+import { createTranslator } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Catalogue des Boilerplates — NETERO",
@@ -28,29 +30,30 @@ const categories = [
   "Micro-services",
 ];
 
-export default function BoilerplatesPage() {
+export default async function BoilerplatesPage() {
+  const t = createTranslator(await getLang());
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        eyebrow="Archives Stack Next.js 15"
-        title="Catalogue des Boilerplates"
-        description="Accédez à l'ensemble des templates Next.js 15 prêts pour la production inclus dans votre compte. Architecture vérifiée, typage strict, zéro dépendance obsolète."
+        eyebrow={t("Archives Stack Next.js 15")}
+        title={t("Catalogue des Boilerplates")}
+        description={t("Accédez à l'ensemble des templates Next.js 15 prêts pour la production inclus dans votre compte. Architecture vérifiée, typage strict, zéro dépendance obsolète.")}
         actions={
           <Link
             href="/dashboard/generateur"
             className="inline-flex items-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
           >
             <Sparkles size={16} />
-            Générer sur mesure
+            {t("Générer sur mesure")}
           </Link>
         }
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatTile label="Templates inclus" value="24" hint="Licence Pro All-Access" icon={<Layers size={16} />} />
-        <StatTile label="Téléchargés" value="12" hint="sur 24 disponibles" icon={<Download size={16} />} />
-        <StatTile label="Mise à jour" value="Hebdo" hint="Dernière il y a 2 jours" icon={<RefreshCw size={16} />} />
-        <StatTile label="Sécurité" value="0" hint="Vulnérabilité critique" icon={<ShieldCheck size={16} />} accent />
+        <StatTile label={t("Templates inclus")} value="24" hint={t("Licence Pro All-Access")} icon={<Layers size={16} />} />
+        <StatTile label={t("Téléchargés")} value="12" hint={t("sur 24 disponibles")} icon={<Download size={16} />} />
+        <StatTile label={t("Mise à jour")} value={t("Hebdo")} hint={t("Dernière il y a 2 jours")} icon={<RefreshCw size={16} />} />
+        <StatTile label={t("Sécurité")} value="0" hint={t("Vulnérabilité critique")} icon={<ShieldCheck size={16} />} accent />
       </div>
 
       <Panel className="p-4 sm:p-5">
@@ -62,17 +65,17 @@ export default function BoilerplatesPage() {
             />
             <input
               type="text"
-              placeholder="Rechercher un boilerplate, une techno..."
+              placeholder={t("Rechercher un boilerplate, une techno...")}
               className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest py-2.5 pl-9 pr-3 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 font-body-sm text-[12px] text-on-surface-variant">
               <SlidersHorizontal size={14} />
-              Framework : Next.js 15.2 App Router
+              {t("Framework : Next.js 15.2 App Router")}
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 font-body-sm text-[12px] text-on-surface-variant">
-              Runtime : Node.js LTS
+              {t("Runtime : Node.js LTS")}
             </div>
           </div>
         </div>
@@ -86,7 +89,7 @@ export default function BoilerplatesPage() {
                   : "cursor-pointer rounded-full border border-outline-variant/30 bg-surface-container-lowest px-3 py-1.5 font-label-sm text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
               }
             >
-              {c}
+              {t(c)}
             </span>
           ))}
         </div>
@@ -107,7 +110,7 @@ export default function BoilerplatesPage() {
               </div>
               <button
                 type="button"
-                aria-label="Ajouter aux favoris"
+                aria-label={t("Ajouter aux favoris")}
                 className="rounded-lg border border-outline-variant/30 bg-surface-container-lowest p-2 text-on-surface-variant transition-colors hover:border-[#FFD700]/40 hover:text-primary-text cursor-pointer"
               >
                 <Heart size={15} />
@@ -145,7 +148,7 @@ export default function BoilerplatesPage() {
                 href={`/dashboard/boilerplates/${b.id}`}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
               >
-                Consulter les détails
+                {t("Consulter les détails")}
                 <ArrowRight size={14} />
               </Link>
               <StatusPill tone="success">{b.price}</StatusPill>
@@ -156,7 +159,7 @@ export default function BoilerplatesPage() {
 
       <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-outline-variant/20 bg-surface-container px-5 py-4 sm:flex-row">
         <p className="font-body-sm text-[12px] text-on-surface-variant">
-          Affichage de 1 à {dashboardBoilerplates.length} sur 24 templates
+          {t("Affichage de 1 à {to} sur 24 templates", { to: dashboardBoilerplates.length })}
         </p>
         <div className="flex items-center gap-2">
           <button
@@ -164,7 +167,7 @@ export default function BoilerplatesPage() {
             disabled
             className="rounded-lg border border-outline-variant/30 px-3 py-1.5 font-label-sm text-[12px] text-on-surface-variant opacity-50"
           >
-            Précédent
+            {t("Précédent")}
           </button>
           <span className="rounded-lg bg-[#FFD700]/10 px-3 py-1.5 font-label-sm text-[12px] font-semibold text-primary-text">
             1
@@ -176,7 +179,7 @@ export default function BoilerplatesPage() {
             type="button"
             className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/30 px-3 py-1.5 font-label-sm text-[12px] font-medium text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
           >
-            Suivant
+            {t("Suivant")}
             <ArrowRight size={13} />
           </button>
         </div>

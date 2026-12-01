@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Home,
@@ -27,8 +26,11 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { Avatar } from "@/components/dashboard/Avatar";
+import { NeteroLogo } from "@/components/shared/NeteroLogo";
 import { UrlNotice } from "@/components/shared/UrlNotice";
 import { Toaster } from "@/components/ui/sonner";
+import { LanguageProvider, useLanguage } from "@/components/i18n/LanguageProvider";
+import type { Lang } from "@/lib/i18n";
 
 export interface DashboardUser {
   name: string;
@@ -52,6 +54,7 @@ const nav = [
 ];
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const { t } = useLanguage();
   return (
     <nav className="flex flex-col gap-1 px-3">
       {nav.map((item) => {
@@ -74,7 +77,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
             )}
           >
             <Icon size={18} className={active ? "text-primary-text" : ""} />
-            <span>{item.label}</span>
+            <span>{t(item.label)}</span>
           </Link>
         );
       })}
@@ -92,31 +95,23 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const isCli = pathname.startsWith("/dashboard/cli");
+  const { t } = useLanguage();
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center px-5 border-b border-outline-variant/20">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Image
-            src="/images/logo-netero.png"
-            alt="NETERO"
-            width={30}
-            height={30}
-            className="h-8 w-auto object-contain"
-          />
-          <span className="font-headline-sm text-headline-sm font-bold uppercase tracking-tight text-on-surface">
-            NETERO
-          </span>
+          <NeteroLogo className="h-9 w-auto" />
         </Link>
       </div>
 
       <div className="px-4 pt-4 pb-2">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-[11px] font-semibold uppercase tracking-wide text-primary-text">
           <span className="h-1.5 w-1.5 rounded-full bg-[#FFD700]" />
-          {user.plan}
+          {t(user.plan)}
         </div>
         <div className="mt-2 font-body-sm text-[12px] text-on-surface-variant">
-          {user.credits} crédits disponibles
+          {user.credits} {t("crédits disponibles")}
         </div>
       </div>
 
@@ -132,7 +127,7 @@ function SidebarContent({
             className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-primary-text transition-colors hover:bg-surface-container-high"
           >
             <ShieldCheck size={16} />
-            Administration
+            {t("Administration")}
           </Link>
         )}
         <Link
@@ -154,7 +149,7 @@ function SidebarContent({
           className="flex items-center gap-2 rounded-lg px-3 py-2 font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary-text"
         >
           <LogOut size={16} />
-          Déconnexion
+          {t("Déconnexion")}
         </LogoutButton>
 
         <div className="mt-2 flex items-center gap-3 rounded-xl bg-surface-container px-3 py-2.5">
@@ -169,7 +164,7 @@ function SidebarContent({
               {user.name}
             </div>
             <div className="truncate font-body-sm text-[11px] text-on-surface-variant">
-              {user.plan}
+              {t(user.plan)}
             </div>
           </div>
         </div>
@@ -187,12 +182,13 @@ function Topbar({
   pathname: string;
   user: DashboardUser;
 }) {
+  const { t } = useLanguage();
   const active = nav.find((n) =>
     n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href)
   );
   const pageTitle = pathname.startsWith("/dashboard/cli")
     ? "API & CLI v2.4"
-    : (active?.label ?? "Dashboard");
+    : t(active?.label ?? "Dashboard");
 
   return (
     <header className="sticky top-0 z-30 border-b border-outline-variant/20 bg-surface/80 backdrop-blur-xl">
@@ -200,7 +196,7 @@ function Topbar({
         <button
           type="button"
           onClick={onOpenMenu}
-          aria-label="Ouvrir le menu"
+          aria-label={t("Ouvrir le menu")}
           className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
         >
           <Menu size={20} />
@@ -208,7 +204,7 @@ function Topbar({
 
         <div className="min-w-0">
           <div className="font-body-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-            Workspace
+            {t("Workspace")}
           </div>
           <div className="truncate font-label-md text-label-md font-semibold text-on-surface">
             {pageTitle}
@@ -223,7 +219,7 @@ function Topbar({
             />
             <input
               type="text"
-              placeholder="Rechercher boilerplates, code..."
+              placeholder={t("Rechercher boilerplates, code...")}
               className="h-10 w-64 lg:w-80 rounded-lg border border-outline-variant/40 bg-surface-container-lowest pl-9 pr-3 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-[#FFD700]/50 focus:outline-none focus:ring-1 focus:ring-[#FFD700]/40"
             />
           </div>
@@ -236,7 +232,7 @@ function Topbar({
           </div>
           <button
             type="button"
-            aria-label="Notifications"
+            aria-label={t("Notifications")}
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"
           >
             <Bell size={18} />
@@ -258,7 +254,7 @@ function Topbar({
                 {user.name}
               </span>
               <span className="block font-body-sm text-[10px] leading-tight text-on-surface-variant">
-                {user.plan}
+                {t(user.plan)}
               </span>
             </span>
             <ChevronDown size={14} className="hidden xl:block text-on-surface-variant" />
@@ -269,7 +265,7 @@ function Topbar({
   );
 }
 
-export function DashboardShell({
+function ShellContent({
   children,
   user,
 }: {
@@ -278,6 +274,7 @@ export function DashboardShell({
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
@@ -301,7 +298,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Fermer le menu"
+              aria-label={t("Fermer le menu")}
               className="absolute right-3 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface cursor-pointer"
             >
               <X size={18} />
@@ -316,5 +313,21 @@ export function DashboardShell({
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
+  );
+}
+
+export function DashboardShell({
+  children,
+  user,
+  language,
+}: {
+  children: React.ReactNode;
+  user: DashboardUser;
+  language: Lang;
+}) {
+  return (
+    <LanguageProvider initialLang={language}>
+      <ShellContent user={user}>{children}</ShellContent>
+    </LanguageProvider>
   );
 }
