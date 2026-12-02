@@ -4,6 +4,27 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { OAUTH_NEXT_COOKIE } from "@/lib/redirects";
 import { getSiteUrl } from "@/lib/site-url";
 
+function isRecoverySession(accessToken: string | null | undefined): boolean {
+  if (!accessToken) return false;
+
+  try {
+    const payload = accessToken.split(".")[1];
+    if (!payload) return false;
+
+    const claims = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    ) as { amr?: Array<string | { method?: string }> };
+
+    if (!Array.isArray(claims.amr)) return false;
+
+    return claims.amr.some((entry) =>
+      typeof entry === "string" ? entry === "recovery" : entry.method === "recovery"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const siteUrl = getSiteUrl(request);
@@ -17,12 +38,25 @@ export async function GET(request: NextRequest) {
   const safeNext =
     next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
-  const oauthError = () => NextResponse.redirect(`${siteUrl}/connexion?error=oauth`);
+  const requestedRecovery =
+    type === "recovery" || safeNext.startsWith("/reinitialisation");
 
-  if (searchParams.get("error")) {
-    const redirect = oauthError();
+  const failure = () => {
+    const url = requestedRecovery
+      ? `${siteUrl}/mot-de-passe-oublie?error=lien-expire`
+      : `${siteUrl}/connexion?error=oauth`;
+    const redirect = NextResponse.redirect(url);
     redirect.cookies.delete(OAUTH_NEXT_COOKIE);
     return redirect;
+  };
+
+  if (searchParams.get("error")) {
+    console.error(
+      "[auth/callback] Supabase error:",
+      searchParams.get("error_code"),
+      searchParams.get("error_description")
+    );
+    return failure();
   }
 
   const response = NextResponse.next();
@@ -44,27 +78,34 @@ export async function GET(request: NextRequest) {
     }
   );
 
+  let accessToken: string | null = null;
+
   if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type,
+    });
     if (error) {
-      const redirect = oauthError();
-      redirect.cookies.delete(OAUTH_NEXT_COOKIE);
-      return redirect;
+      console.error("[auth/callback] verifyOtp failed:", error.message);
+      return failure();
     }
+    accessToken = data.session?.access_token ?? null;
   } else if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      const redirect = oauthError();
-      redirect.cookies.delete(OAUTH_NEXT_COOKIE);
-      return redirect;
+      console.error("[auth/callback] exchangeCodeForSession failed:", error.message);
+      return failure();
     }
+    accessToken = data.session?.access_token ?? null;
   } else {
-    const redirect = oauthError();
-    redirect.cookies.delete(OAUTH_NEXT_COOKIE);
-    return redirect;
+    console.error("[auth/callback] missing code/token_hash in callback URL");
+    return failure();
   }
 
-  const redirect = NextResponse.redirect(`${siteUrl}${safeNext}`);
+  const isRecovery = requestedRecovery || isRecoverySession(accessToken);
+  const destination = isRecovery ? "/reinitialisation" : safeNext;
+
+  const redirect = NextResponse.redirect(`${siteUrl}${destination}`);
   response.cookies.getAll().forEach((cookie) => {
     redirect.cookies.set(cookie);
   });

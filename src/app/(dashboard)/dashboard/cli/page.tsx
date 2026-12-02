@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { EmptyHint, PageHeader, Panel, PanelHeader, StatTile, StatusPill } from "@/components/dashboard/ui";
-import { createUserApiKey, revokeUserApiKey } from "@/app/admin/actions";
+import { createUserApiKey, revokeApiKey } from "@/app/admin/actions";
 import { getCurrentProfile, requireUser } from "@/lib/auth";
 import { getUserApiKeys } from "@/lib/data/platform";
 import { cliId, formatDate, formatDateTime, planLabel } from "@/lib/format";
@@ -92,7 +92,7 @@ async function revokeKeyAction(formData: FormData) {
   "use server";
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  await revokeUserApiKey(id);
+  await revokeApiKey(id);
   redirect("/dashboard/cli?revoked=1");
 }
 

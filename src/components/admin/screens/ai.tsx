@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import type { getAiData } from "@/lib/data/platform";
 import type { AiConsumer, AiModel } from "@/lib/data/admin";
-import { setAiModelEnabled } from "@/app/admin/actions";
+import { saveAiModelEnabled } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import {
   AdminBadge,
@@ -50,7 +50,7 @@ function ModelToggle({ model }: { model: AiModel }) {
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          const result = await setAiModelEnabled(model.id, !model.enabled);
+          const result = await saveAiModelEnabled(model.id, !model.enabled);
           if (result.ok) {
             toast.success(result.message);
             router.refresh();

@@ -19,10 +19,10 @@ import {
   Webhook,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { getBoilerplatesData } from "@/lib/data/platform";
+import type { BoilerplateJob, getBoilerplatesData } from "@/lib/data/platform";
 import type { AdminBoilerplate } from "@/lib/data/admin";
 import type { AdminActionState } from "@/app/admin/actions";
-import { saveBoilerplate } from "@/app/admin/actions";
+import { publishBoilerplateJob, saveBoilerplate, startBoilerplateForge } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import { ClonesBarChart } from "@/components/admin/charts";
 import {
@@ -45,6 +45,7 @@ import { downloadCsv } from "@/lib/export";
 type BoilerplatesData = Awaited<ReturnType<typeof getBoilerplatesData>>;
 
 const initialState: AdminActionState = { ok: false, message: "" };
+const forgeInitial: AdminActionState & { jobId?: string } = { ok: false, message: "" };
 const statusOptions = ["Tous les statuts", "Publié", "Brouillon", "Dépublié"];
 
 function statusTone(status: AdminBoilerplate["status"]) {
@@ -105,7 +106,7 @@ function RowMenu({
   );
 }
 
-export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
+export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData; jobs: BoilerplateJob[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [saving, setSaving] = useState(false);
@@ -115,6 +116,9 @@ export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
   const [status, setStatus] = useState("Tous les statuts");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBoilerplate | null>(null);
+  const [forgeOpen, setForgeOpen] = useState(false);
+  const [forgeState, setForgeState] = useState<AdminActionState & { jobId?: string }>(forgeInitial);
+  const [forgePending, startForge] = useTransition();
 
   const rows = data.rows;
 
@@ -207,6 +211,31 @@ export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
     toast.success("Catalogue exporté", { description: `${filtered.length} modèle(s) exporté(s).` });
   }
 
+  function submitForge(formData: FormData) {
+    startForge(async () => {
+      const result = await startBoilerplateForge(forgeInitial, formData);
+      setForgeState(result);
+      if (result.ok) {
+        toast.success(result.message);
+        router.refresh();
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  function publishJob(jobId: string) {
+    startTransition(async () => {
+      const result = await publishBoilerplateJob(jobId);
+      if (result.ok) {
+        toast.success(result.message);
+        router.refresh();
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
   return (
     <div className="mx-auto max-w-[1240px] space-y-4">
       <AdminPageHeader
@@ -218,6 +247,9 @@ export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
             <AdminButton onClick={refreshData} disabled={isPending}>
               <RefreshCw size={13} className={isPending ? "animate-spin" : undefined} />
               Actualiser
+            </AdminButton>
+            <AdminButton onClick={() => { setForgeState(forgeInitial); setForgeOpen(true); }}>
+              <Star size={13} /> Générer avec l&apos;IA
             </AdminButton>
             <AdminButton variant="primary" onClick={() => openEditor(null)}>
               <Plus size={13} /> Nouveau boilerplate
@@ -334,6 +366,39 @@ export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
         </div>
       </AdminPanel>
 
+      <AdminPanel>
+        <AdminPanelHeader
+          title="Boilerplate Forge (IA)"
+          description="Génère un starter SaaS à partir d'une spec, puis publie-le en brouillon."
+          action={<AdminBadge tone="info">{jobs.length} job(s)</AdminBadge>}
+        />
+        <div className="space-y-2 px-4 pb-4">
+          {jobs.length === 0 ? (
+            <p className="text-[11px] text-on-surface-variant">Aucun job de génération pour le moment.</p>
+          ) : (
+            jobs.slice(0, 5).map((job) => (
+              <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant/25 bg-surface-container-lowest px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] font-semibold text-on-surface">{job.spec.title || job.spec.slug || job.id}</p>
+                  <p className="text-[10px] text-on-surface-variant">{job.status} • {job.fileCount} fichiers • {job.recipe}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {job.artifactPath && (
+                    <a href={`/api/admin/boilerplate-jobs/${job.id}/download`} className="text-[10px] font-semibold text-primary-text hover:underline">ZIP</a>
+                  )}
+                  {job.status === "done" && (
+                    <AdminButton size="sm" onClick={() => publishJob(job.id)} disabled={isPending}>Publier brouillon</AdminButton>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+          {forgeState.message && (
+            <p className={`text-[11px] ${forgeState.ok ? "text-emerald-400" : "text-red-300"}`}>{forgeState.message}</p>
+          )}
+        </div>
+      </AdminPanel>
+
       <div className="grid gap-3 lg:grid-cols-3">
         <AdminPanel>
           <AdminPanelHeader title="Clones hebdomadaires" description="Derniers 7 jours" />
@@ -394,6 +459,66 @@ export function AdminBoilerplatesScreen({ data }: { data: BoilerplatesData }) {
           </div>
         </AdminPanel>
       </div>
+
+      <AdminModal
+        open={forgeOpen}
+        onClose={() => setForgeOpen(false)}
+        title="Générer un boilerplate avec l'IA"
+        description="Phase 1 : recette SaaS starter. La génération produit un blueprint, des fichiers, un ZIP, puis un job publiable en brouillon."
+        footer={
+          <>
+            <AdminButton onClick={() => setForgeOpen(false)}>Fermer</AdminButton>
+            <AdminButton type="submit" form="forge-form" variant="primary" disabled={forgePending}>
+              <Star size={13} /> {forgePending ? "Génération…" : "Lancer la génération"}
+            </AdminButton>
+          </>
+        }
+      >
+        <form id="forge-form" action={submitForge} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <FieldLabel>Titre</FieldLabel>
+              <AdminInput name="title" required placeholder="SaaS AI Starter" />
+            </label>
+            <label className="block space-y-1">
+              <FieldLabel>Slug</FieldLabel>
+              <AdminInput name="slug" required placeholder="saas-ai-starter" />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <FieldLabel>Catégorie</FieldLabel>
+              <AdminSelect className="h-9 w-full" name="category" defaultValue="SaaS">
+                <option value="SaaS">SaaS</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="IA & Copilotes">IA & Copilotes</option>
+                <option value="Micro-services">Micro-services</option>
+              </AdminSelect>
+            </label>
+            <label className="block space-y-1">
+              <FieldLabel>Audience cible</FieldLabel>
+              <AdminInput name="targetAudience" required placeholder="Startup B2B early-stage" />
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <FieldLabel>Description</FieldLabel>
+            <AdminInput name="description" required placeholder="Starter SaaS avec auth, dashboard, billing-ready..." />
+          </label>
+          <label className="block space-y-1">
+            <FieldLabel>Stack (séparée par des virgules)</FieldLabel>
+            <AdminInput name="stack" defaultValue="Next.js, TypeScript, Tailwind CSS, Supabase" />
+          </label>
+          <label className="block space-y-1">
+            <FieldLabel>Fonctionnalités (une par ligne ou virgule)</FieldLabel>
+            <textarea name="features" required rows={4} className="w-full rounded-lg border border-outline-variant/35 bg-surface-container-low px-3 py-2 text-[12px] text-on-surface placeholder:text-on-surface-variant/70 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/30" placeholder={"Authentification\nDashboard\nBilling\nRBAC"} />
+          </label>
+          {forgeState.message && (
+            <p role="status" className={`rounded-lg border px-3 py-2 text-[11px] ${forgeState.ok ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" : "border-red-500/20 bg-red-500/10 text-red-300"}`}>
+              {forgeState.message}
+            </p>
+          )}
+        </form>
+      </AdminModal>
 
       <AdminModal
         open={editorOpen}

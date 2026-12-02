@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { OAUTH_NEXT_COOKIE } from "@/lib/redirects";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema } from "@/lib/validation/auth";
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${getSiteUrl(request)}/auth/callback?next=/reinitialisation`,
+    redirectTo: `${getSiteUrl(request)}/auth/callback`,
   });
 
   if (error && error.message.toLowerCase().includes("rate limit")) {
@@ -34,8 +35,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     message:
       "Si un compte existe avec cet email, un lien de réinitialisation vient d'être envoyé.",
   });
+
+  response.cookies.set({
+    name: OAUTH_NEXT_COOKIE,
+    value: "/reinitialisation",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60,
+  });
+
+  return response;
 }

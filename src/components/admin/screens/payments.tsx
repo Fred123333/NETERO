@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import type { getPaymentsData } from "@/lib/data/platform";
 import type { PaymentRow } from "@/lib/data/admin";
 import type { AdminActionState } from "@/app/admin/actions";
-import { createPayment } from "@/app/admin/actions";
+import { createManualPayment } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import { RevenueVolumeChart, LegendDot } from "@/components/admin/charts";
 import {
@@ -96,7 +96,7 @@ export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
   async function addPayment(formData: FormData) {
     setCreating(true);
     setError("");
-    const result = await createPayment(initialState, formData);
+    const result = await createManualPayment(initialState, formData);
     setCreating(false);
     if (!result.ok) {
       setError(result.message);

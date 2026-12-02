@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { AdminActionState } from "@/app/admin/actions";
-import { createNotification, deleteNotification, setNotificationRead } from "@/app/admin/actions";
+import { createAdminNotification, deleteAdminNotification, markAdminNotificationRead } from "@/app/admin/actions";
 import type { AdminKpi, AdminNotification, AdminTone } from "@/lib/data/admin";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import {
@@ -61,7 +61,7 @@ export function AdminNotificationsScreen({ data }: { data: NotificationsData }) 
   async function publishNotification(formData: FormData) {
     setCreating(true);
     setError("");
-    const result = await createNotification(initialState, formData);
+    const result = await createAdminNotification(initialState, formData);
     setCreating(false);
     if (!result.ok) {
       setError(result.message);
@@ -103,7 +103,8 @@ export function AdminNotificationsScreen({ data }: { data: NotificationsData }) 
 
   function toggleRead(item: AdminNotification) {
     startTransition(async () => {
-      const result = await setNotificationRead(item.id, !item.read);
+      if (item.read) return;
+      const result = await markAdminNotificationRead(item.id);
       if (result.ok) {
         toast.success(result.message);
         router.refresh();
@@ -116,7 +117,7 @@ export function AdminNotificationsScreen({ data }: { data: NotificationsData }) 
   function markAll() {
     startTransition(async () => {
       const results = await Promise.all(
-        items.filter((item) => !item.read).map((item) => setNotificationRead(item.id, true))
+        items.filter((item) => !item.read).map((item) => markAdminNotificationRead(item.id))
       );
       const failed = results.find((result) => !result.ok);
       if (failed) {
@@ -130,7 +131,7 @@ export function AdminNotificationsScreen({ data }: { data: NotificationsData }) 
 
   function remove(item: AdminNotification) {
     startTransition(async () => {
-      const result = await deleteNotification(item.id);
+      const result = await deleteAdminNotification(item.id);
       if (result.ok) {
         toast.success(result.message);
         router.refresh();

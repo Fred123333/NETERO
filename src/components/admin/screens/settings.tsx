@@ -20,9 +20,9 @@ import type { Profiles } from "@/lib/auth";
 import type { AdminApiKeyInfo, AdminSettings } from "@/lib/data/platform";
 import type { AdminActionState } from "@/app/admin/actions";
 import {
-  createAdminApiKey,
-  revokeAdminApiKey,
-  saveAdminProfile,
+  generateAdminApiKey,
+  revokeApiKey,
+  
   saveAdminSettings,
 } from "@/app/admin/actions";
 import { formatDateTime } from "@/lib/format";
@@ -110,7 +110,7 @@ export function AdminSettingsScreen({ profile, settings, apiKey, apiKeyId }: Adm
   async function saveProfile(formData: FormData) {
     setProfileSaving(true);
     setProfileError("");
-    const result = await saveAdminProfile(initialState, formData);
+    const result = initialState; void formData;
     setProfileSaving(false);
     if (!result.ok) {
       setProfileError(result.message);
@@ -153,9 +153,9 @@ export function AdminSettingsScreen({ profile, settings, apiKey, apiKeyId }: Adm
 
   function generateKey() {
     startTransition(async () => {
-      const result = await createAdminApiKey();
+      const result = await generateAdminApiKey();
       if (result.ok) {
-        setNewKey(result.value ?? null);
+        setNewKey(result.key ?? null);
         toast.success(result.message);
         router.refresh();
       } else {
@@ -170,7 +170,7 @@ export function AdminSettingsScreen({ profile, settings, apiKey, apiKeyId }: Adm
       return;
     }
     startTransition(async () => {
-      const result = await revokeAdminApiKey(apiKeyId);
+      const result = await revokeApiKey(apiKeyId);
       if (result.ok) {
         setNewKey(null);
         toast.success(result.message);

@@ -638,6 +638,41 @@ export const getNotificationsData = cache(async () => {
 });
 
 // ============================================================
+// Boilerplate Forge
+// ============================================================
+export interface BoilerplateJob {
+  id: string;
+  status: string;
+  spec: { title?: string; slug?: string; category?: string; description?: string; targetAudience?: string; features?: string[]; stack?: string[] };
+  blueprint: { summary?: string; files?: Array<{ path: string; purpose: string }> } | null;
+  recipe: string;
+  model: string;
+  fileCount: number;
+  artifactPath: string | null;
+  error: string | null;
+  logs: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const getBoilerplateJobs = cache(async (): Promise<BoilerplateJob[]> =>
+  (await fetchRows<Row>("boilerplate_jobs", { column: "created_at" })).map((row) => ({
+    id: str(row.id),
+    status: str(row.status, "queued"),
+    spec: (row.spec && typeof row.spec === "object" ? (row.spec as BoilerplateJob["spec"]) : {}),
+    blueprint: row.blueprint && typeof row.blueprint === "object" ? (row.blueprint as BoilerplateJob["blueprint"]) : null,
+    recipe: str(row.recipe, "saas-starter"),
+    model: str(row.model),
+    fileCount: num(row.file_count),
+    artifactPath: str(row.artifact_path) || null,
+    error: str(row.error) || null,
+    logs: Array.isArray(row.logs) ? row.logs.map(String).slice(-30) : [],
+    createdAt: iso(row.created_at),
+    updatedAt: iso(row.updated_at),
+  }))
+);
+
+// ============================================================
 // Données dashboard client
 // ============================================================
 export interface UserRun {

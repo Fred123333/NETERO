@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import type { getSubscriptionsData } from "@/lib/data/platform";
 import type { LicenseInspection, LicenseRow } from "@/lib/data/admin";
 import type { AdminActionState } from "@/app/admin/actions";
-import { createSubscription, setSubscriptionStatus } from "@/app/admin/actions";
+import { createManualSubscription, updateSubscriptionStatus } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import {
   AdminBadge,
@@ -133,7 +133,7 @@ export function AdminSubscriptionsScreen({ data }: { data: SubscriptionsData }) 
   async function createLicense(formData: FormData) {
     setCreating(true);
     setError("");
-    const result = await createSubscription(initialState, formData);
+    const result = await createManualSubscription(initialState, formData);
     setCreating(false);
     if (!result.ok) {
       setError(result.message);
@@ -156,7 +156,7 @@ export function AdminSubscriptionsScreen({ data }: { data: SubscriptionsData }) 
   function revokeAccess() {
     if (!selected) return;
     startTransition(async () => {
-      const result = await setSubscriptionStatus(selected.id, "Annulé");
+      const result = await updateSubscriptionStatus(selected.id, "Annulé");
       if (result.ok) {
         toast.success(result.message);
         router.refresh();

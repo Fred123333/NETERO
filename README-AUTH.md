@@ -188,9 +188,13 @@ La protection réelle des données reste assurée par la **RLS** dans Postgres, 
 ### Mot de passe oublié
 
 1. `/mot-de-passe-oublie` → `POST /api/auth/forgot-password`
-2. Supabase envoie un email avec un lien vers `/auth/callback?next=/reinitialisation&code=...`
-3. Le callback échange le code, puis redirige vers `/reinitialisation`
-4. `ResetPasswordForm` → `POST /api/auth/reset-password` (`updateUser`)
+2. La route appelle `resetPasswordForEmail` avec `redirectTo` = `<site>/auth/callback` **sans query string** (une URL avec `?next=...` n'est pas dans la liste blanche → retour sur la Site URL / landing). La destination `/reinitialisation` est mémorisée dans le cookie `netero_oauth_next`.
+3. L'email arrive, Supabase vérifie le token puis redirige vers `/auth/callback` (`?code=...` en PKCE, ou `?token_hash=...&type=recovery` avec le template dédié)
+4. Le callback échange le code ou vérifie le `token_hash`, puis détecte le mode « recovery » (paramètre `type`, destination `next`, ou claim `amr` = `recovery` du JWT) et redirige vers `/reinitialisation`
+5. `ResetPasswordForm` → `POST /api/auth/reset-password` (`updateUser`) → redirection vers `/dashboard`
+6. Filet de sécurité : si Supabase renvoie sur la racine (`/`) avec `?code=` ou `?token_hash=` (URL de redirection non autorisée), le proxy relaie automatiquement vers `/auth/callback`
+
+> Pour un lien qui fonctionne même ouvert sur un autre navigateur/appareil (PKCE dépend du cookie `code_verifier` du navigateur d'origine), privilégier le template email `token_hash` décrit en section 5.
 
 ---
 

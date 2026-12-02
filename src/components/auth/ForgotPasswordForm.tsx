@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { authErrorMessage } from "@/lib/auth-errors";
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ initialError }: { initialError?: string }) {
   const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
