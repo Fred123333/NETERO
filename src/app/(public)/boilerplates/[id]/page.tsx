@@ -89,7 +89,7 @@ async function BoilerplateDetail({
             <div className="flex flex-wrap items-center gap-space-xs">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
                 <Zap size={13} className="text-primary-text" />
-                Next.js 15 App Router
+                {detail.frameworkTag ?? "Next.js 15 App Router"}
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -185,7 +185,7 @@ async function BoilerplateDetail({
                         Clean Architecture standard
                       </span>
                     </div>
-                    <CodeTree />
+                    <CodeTree tree={detail.codeTree} />
                   </div>
 
                   <div className="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-xl border border-outline-variant/20">
@@ -217,17 +217,16 @@ async function BoilerplateDetail({
                 <TabsContent value="architecture" className="mt-0">
                   <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm border border-outline-variant/20">
                     <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                      Architecture Fluctuation & Edge Streaming
+                      {detail.architecture?.title ?? "Architecture & flux applicatif"}
                     </h3>
                     <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      Le flux d&apos;inférence s&apos;exécute directement sur l&apos;Edge Runtime de
-                      Next.js pour réduire la latence réseau à moins de 15ms. Les jetons
-                      consommés sont décomptés de façon asynchrone par un job worker afin
-                      de ne jamais bloquer la réponse de l&apos;utilisateur.
+                      {detail.architecture?.body ??
+                        "Le template suit une architecture modulaire prête pour la production, avec des routes serveur, une couche de données typée et des composants réutilisables."}
                     </p>
                     <div className="p-space-sm bg-surface-container-lowest rounded-lg font-code text-code-snippet text-on-surface-variant whitespace-pre-wrap">
-                      {`Client UI ──► Edge Route Handler ──► Anthropic/OpenAI API (SSE Stream)
-                  └──► Prisma Async Batcher ──► PostgreSQL (Ledger Débit)`}
+                      {detail.architecture?.diagram ??
+                        `Client UI ──► Route Handler Next.js ──► Couche de données
+                  └──► Services externes (paiement, auth, stockage)`}
                     </div>
                   </div>
                 </TabsContent>
@@ -235,17 +234,17 @@ async function BoilerplateDetail({
                 <TabsContent value="documentation" className="mt-0">
                   <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm border border-outline-variant/20">
                     <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                      Guide de démarrage rapide
+                      {detail.documentation?.title ?? "Guide de démarrage rapide"}
                     </h3>
                     <p className="font-body-md text-body-md text-on-surface-variant">
-                      Une documentation exhaustive de 45 pages couvre la création des clés
-                      d&apos;API Stripe, la configuration du DNS personnalisé et le déploiement
-                      sur Vercel sans accroc.
+                      {detail.documentation?.body ??
+                        "La documentation couvre l'installation, la configuration des services externes et le déploiement sur Vercel ou un VPS."}
                     </p>
                     <div className="flex items-center gap-space-sm pt-space-xs">
-                      <FolderArchive size={20} className="text-primary-text" />
+                      <FolderArchive size={20} className="text-primary-text shrink-0" />
                       <span className="font-label-md text-label-md text-on-surface font-medium">
-                        Manuel accessible immédiatement après acquisition
+                        {detail.documentation?.note ??
+                          "Manuel accessible immédiatement après acquisition"}
                       </span>
                     </div>
                   </div>
@@ -255,25 +254,20 @@ async function BoilerplateDetail({
                   <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm border border-outline-variant/20">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-headline-sm text-label-md font-bold text-on-surface">
-                        Version 3.2.0
+                        Version {detail.changelog?.version ?? detail.version}
                       </span>
                       <span className="text-body-sm font-code text-on-surface-variant">
-                        Déployé hier
+                        {detail.changelog?.date ?? detail.lastUpdate}
                       </span>
                     </div>
                     <ul className="list-disc list-inside space-y-1 font-body-sm text-body-sm text-on-surface-variant">
-                      <li>
-                        Mise à niveau vers Next.js 15.0 stable avec React 19 canary
-                        support.
-                      </li>
-                      <li>
-                        Ajout du connecteur Claude 3.5 Sonnet avec extraction de
-                        métadonnées de tokens.
-                      </li>
-                      <li>
-                        Optimisation de la table de cache Prisma pour réduction de 40% des
-                        requêtes en base.
-                      </li>
+                      {(detail.changelog?.items ?? [
+                        "Mise à jour vers les dernières versions de Next.js et React.",
+                        "Optimisations de performance et correctifs de sécurité.",
+                        "Documentation et exemples mis à jour.",
+                      ]).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
                     </ul>
                   </div>
                 </TabsContent>
@@ -283,9 +277,12 @@ async function BoilerplateDetail({
         </div>
 
         <BoilerplateSidebar
+          boilerplateId={detail.id}
           priceSolo={detail.priceSolo}
           priceAgency={detail.priceAgency}
           cliCommand={detail.cliCommand}
+          downloadUrl={detail.downloadUrl}
+          repoUrl={detail.repoUrl}
         />
       </div>
     </div>

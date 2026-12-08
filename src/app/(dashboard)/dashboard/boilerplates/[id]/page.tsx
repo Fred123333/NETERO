@@ -103,13 +103,13 @@ export default async function BoilerplateDetailPage({
               <ExternalLink size={16} />
               {t("Ouvrir l'aperçu")}
             </Link>
-            <Link
-              href="/dashboard/generateur"
+            <a
+              href={`/api/boilerplates/${boilerplate.id}/download`}
               className="inline-flex items-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
             >
               <Download size={16} />
               {t("Télécharger le ZIP")}
-            </Link>
+            </a>
           </>
         }
       />
@@ -208,15 +208,15 @@ export default async function BoilerplateDetailPage({
                 <p className="mb-1.5 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
                   {t("Via la CLI Netero")}
                 </p>
-                <CopyButton text={`npx netero-cli clone ${boilerplate.id}`} label={t("Commande CLI :")} />
+                <CopyButton text={`npx netero-cli install ${boilerplate.id}`} label={t("Commande CLI :")} />
               </div>
               <div>
                 <p className="mb-1.5 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-                  {t("Via GitHub")}
+                  {t("Téléchargement direct")}
                 </p>
                 <CopyButton
-                  text={`git clone https://github.com/netero-labs/${boilerplate.id}.git`}
-                  label={t("Dépôt Git :")}
+                  text={`https://github.com/Fred123333/Templates/raw/main/templates/${boilerplate.id}.zip`}
+                  label={t("URL ZIP :")}
                 />
               </div>
               <div className="flex flex-wrap gap-2 pt-1">

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 const categories = [
-  "Tous (24)",
+  `Tous (${dashboardBoilerplates.length})`,
   "Next.js 15",
   "IA & Copilotes",
   "SaaS B2B",
@@ -50,8 +50,8 @@ export default async function BoilerplatesPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatTile label={t("Templates inclus")} value="24" hint={t("Licence Pro All-Access")} icon={<Layers size={16} />} />
-        <StatTile label={t("Téléchargés")} value="12" hint={t("sur 24 disponibles")} icon={<Download size={16} />} />
+        <StatTile label={t("Templates inclus")} value={String(dashboardBoilerplates.length)} hint={t("Licence Pro All-Access")} icon={<Layers size={16} />} />
+        <StatTile label={t("Téléchargés")} value="1" hint={t("sur {count} disponibles", { count: dashboardBoilerplates.length })} icon={<Download size={16} />} />
         <StatTile label={t("Mise à jour")} value={t("Hebdo")} hint={t("Dernière il y a 2 jours")} icon={<RefreshCw size={16} />} />
         <StatTile label={t("Sécurité")} value="0" hint={t("Vulnérabilité critique")} icon={<ShieldCheck size={16} />} accent />
       </div>
@@ -159,7 +159,10 @@ export default async function BoilerplatesPage() {
 
       <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-outline-variant/20 bg-surface-container px-5 py-4 sm:flex-row">
         <p className="font-body-sm text-[12px] text-on-surface-variant">
-          {t("Affichage de 1 à {to} sur 24 templates", { to: dashboardBoilerplates.length })}
+          {t("Affichage de 1 à {to} sur {total} templates", {
+            to: dashboardBoilerplates.length,
+            total: dashboardBoilerplates.length,
+          })}
         </p>
         <div className="flex items-center gap-2">
           <button

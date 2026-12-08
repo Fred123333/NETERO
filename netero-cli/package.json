@@ -1,0 +1,18 @@
+{
+  "name": "netero-cli",
+  "version": "1.0.4",
+  "description": "T?l?charge, extrait et installe les templates Netero",
+  "bin": {
+    "netero-cli": "bin/index.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "adm-zip": "^0.5.12"
+  }
+}

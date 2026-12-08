@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import type { BoilerplateJob, getBoilerplatesData } from "@/lib/data/platform";
 import type { AdminBoilerplate } from "@/lib/data/admin";
 import type { AdminActionState } from "@/app/admin/actions";
-import { publishBoilerplateJob, saveBoilerplate, startBoilerplateForge } from "@/app/admin/actions";
+import { publishBoilerplateJob, saveBoilerplate } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import { ClonesBarChart } from "@/components/admin/charts";
 import {
@@ -47,6 +47,25 @@ type BoilerplatesData = Awaited<ReturnType<typeof getBoilerplatesData>>;
 const initialState: AdminActionState = { ok: false, message: "" };
 const forgeInitial: AdminActionState & { jobId?: string } = { ok: false, message: "" };
 const statusOptions = ["Tous les statuts", "Publié", "Brouillon", "Dépublié"];
+
+type ForgeEvent =
+  | { type: "job"; jobId: string }
+  | { type: "status"; status: string }
+  | { type: "log"; message: string }
+  | { type: "blueprint"; summary: string; files: string[] }
+  | { type: "file"; path: string; index: number; total: number }
+  | { type: "done"; jobId: string; artifactPath: string; fileCount: number }
+  | { type: "error"; message: string };
+
+const forgeStageLabels: Record<string, string> = {
+  queued: "En file d'attente…",
+  planning: "Analyse de la spec et planification…",
+  generating: "Génération des fichiers…",
+  validating: "Validation des fichiers…",
+  packaging: "Compression ZIP et stockage…",
+  done: "Terminé",
+  failed: "Échec",
+};
 
 function statusTone(status: AdminBoilerplate["status"]) {
   if (status === "Publié") return "success" as const;
@@ -119,6 +138,8 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
   const [forgeOpen, setForgeOpen] = useState(false);
   const [forgeState, setForgeState] = useState<AdminActionState & { jobId?: string }>(forgeInitial);
   const [forgePending, startForge] = useTransition();
+  const [forgeStage, setForgeStage] = useState("");
+  const [forgeLogs, setForgeLogs] = useState<string[]>([]);
 
   const rows = data.rows;
 
@@ -211,15 +232,101 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
     toast.success("Catalogue exporté", { description: `${filtered.length} modèle(s) exporté(s).` });
   }
 
+  function handleForgeEvent(event: ForgeEvent): void {
+    switch (event.type) {
+      case "job":
+        setForgeStage(forgeStageLabels.queued ?? "En file d'attente…");
+        return;
+      case "status":
+        setForgeStage(forgeStageLabels[event.status] ?? event.status);
+        return;
+      case "log":
+        setForgeLogs((prev) => [...prev.slice(-80), event.message]);
+        return;
+      case "blueprint":
+        setForgeStage(`Plan prêt : ${event.files.length} fichier(s) prévus.`);
+        return;
+      case "file":
+        setForgeStage(`Génération ${event.index}/${event.total} : ${event.path}`);
+        return;
+      case "done":
+        setForgeStage(`Terminé — ${event.fileCount} fichier(s).`);
+        return;
+      case "error":
+        throw new Error(event.message);
+    }
+  }
+
   function submitForge(formData: FormData) {
+    const payload = {
+      title: String(formData.get("title") ?? "").trim(),
+      slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
+      category: String(formData.get("category") ?? "").trim(),
+      description: String(formData.get("description") ?? "").trim(),
+      targetAudience: String(formData.get("targetAudience") ?? "").trim(),
+      features: String(formData.get("features") ?? "")
+        .split(/\r?\n|,/)
+        .map((value) => value.trim())
+        .filter(Boolean),
+      stack: String(formData.get("stack") ?? "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean),
+    };
+
+    setForgeLogs([]);
+    setForgeStage("Envoi de la spécification…");
+    setForgeState({ ok: false, message: "" });
+
     startForge(async () => {
-      const result = await startBoilerplateForge(forgeInitial, formData);
-      setForgeState(result);
-      if (result.ok) {
-        toast.success(result.message);
+      try {
+        const response = await fetch("/api/admin/boilerplate-agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok || !response.body) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error || `Erreur HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalJobId: string | undefined;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const chunks = buffer.split("\n\n");
+          buffer = chunks.pop() ?? "";
+          for (const chunk of chunks) {
+            const line = chunk.trim();
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (!data || data === "[DONE]") continue;
+            let event: ForgeEvent;
+            try {
+              event = JSON.parse(data) as ForgeEvent;
+            } catch {
+              continue;
+            }
+            if (event.type === "done") finalJobId = event.jobId;
+            handleForgeEvent(event);
+          }
+        }
+
+        setForgeState({ ok: true, message: "Boilerplate généré. Prêt à être publié en brouillon.", jobId: finalJobId });
+        toast.success("Boilerplate généré. Prêt à être publié en brouillon.");
         router.refresh();
-      } else {
-        toast.error(result.message);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Génération échouée.";
+        setForgeStage(forgeStageLabels.failed ?? "Échec");
+        setForgeState({ ok: false, message });
+        toast.error(message);
+        router.refresh();
       }
     });
   }
@@ -248,7 +355,7 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
               <RefreshCw size={13} className={isPending ? "animate-spin" : undefined} />
               Actualiser
             </AdminButton>
-            <AdminButton onClick={() => { setForgeState(forgeInitial); setForgeOpen(true); }}>
+            <AdminButton onClick={() => { setForgeState(forgeInitial); setForgeLogs([]); setForgeStage(""); setForgeOpen(true); }}>
               <Star size={13} /> Générer avec l&apos;IA
             </AdminButton>
             <AdminButton variant="primary" onClick={() => openEditor(null)}>
@@ -478,11 +585,11 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
           <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <FieldLabel>Titre</FieldLabel>
-              <AdminInput name="title" required placeholder="SaaS AI Starter" />
+              <AdminInput name="title" required maxLength={120} placeholder="SaaS AI Starter" />
             </label>
             <label className="block space-y-1">
               <FieldLabel>Slug</FieldLabel>
-              <AdminInput name="slug" required placeholder="saas-ai-starter" />
+              <AdminInput name="slug" required maxLength={80} placeholder="saas-ai-starter" />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -497,12 +604,12 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
             </label>
             <label className="block space-y-1">
               <FieldLabel>Audience cible</FieldLabel>
-              <AdminInput name="targetAudience" required placeholder="Startup B2B early-stage" />
+              <AdminInput name="targetAudience" required maxLength={300} placeholder="Startup B2B early-stage" />
             </label>
           </div>
           <label className="block space-y-1">
             <FieldLabel>Description</FieldLabel>
-            <AdminInput name="description" required placeholder="Starter SaaS avec auth, dashboard, billing-ready..." />
+            <AdminInput name="description" required maxLength={1000} placeholder="Starter SaaS avec auth, dashboard, billing-ready..." />
           </label>
           <label className="block space-y-1">
             <FieldLabel>Stack (séparée par des virgules)</FieldLabel>
@@ -512,6 +619,21 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
             <FieldLabel>Fonctionnalités (une par ligne ou virgule)</FieldLabel>
             <textarea name="features" required rows={4} className="w-full rounded-lg border border-outline-variant/35 bg-surface-container-low px-3 py-2 text-[12px] text-on-surface placeholder:text-on-surface-variant/70 focus:border-emerald-500/40 focus:outline-none focus:ring-1 focus:ring-emerald-500/30" placeholder={"Authentification\nDashboard\nBilling\nRBAC"} />
           </label>
+          {(forgePending || forgeStage) && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 rounded-lg border border-outline-variant/35 bg-surface-container-low px-3 py-2 text-[11px] text-on-surface">
+                <RefreshCw size={12} className={forgePending ? "animate-spin" : undefined} />
+                <span className="flex-1">{forgeStage || "Génération en cours…"}</span>
+              </div>
+              {forgeLogs.length > 0 && (
+                <div className="max-h-40 overflow-auto rounded-lg border border-outline-variant/35 bg-surface-container-lowest px-3 py-2 font-mono text-[10px] leading-relaxed text-on-surface-variant">
+                  {forgeLogs.map((line, index) => (
+                    <div key={`${index}-${line}`} className="whitespace-pre-wrap break-all">{line}</div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {forgeState.message && (
             <p role="status" className={`rounded-lg border px-3 py-2 text-[11px] ${forgeState.ok ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" : "border-red-500/20 bg-red-500/10 text-red-300"}`}>
               {forgeState.message}

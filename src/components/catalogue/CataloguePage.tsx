@@ -8,8 +8,10 @@ import {
   catalogueBoilerplates,
   catalogueCategories,
   catalogueStacks,
+  catalogueTemplateTypes,
   type CatalogueAccess,
   type CatalogueCategory,
+  type CatalogueTemplateType,
 } from "@/lib/data/catalogue";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +23,7 @@ const sortOptions = [
 
 type SortValue = (typeof sortOptions)[number]["value"];
 
-const stats = [
-  { value: "24", label: "Boilerplates dispo", accent: false },
-  { value: "12,450+", label: "Déploiements", accent: true },
-  { value: "100%", label: "TypeScript Strict", accent: false },
-];
+const pageSize = 6;
 
 function priceValue(price: string) {
   return Number(price.replace(/[^\d]/g, "")) || 0;
@@ -34,10 +32,21 @@ function priceValue(price: string) {
 export function CataloguePage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<"Tous" | CatalogueCategory>("Tous");
+  const [templateType, setTemplateType] = useState<"Tous" | CatalogueTemplateType>("Tous");
   const [access, setAccess] = useState<"Tous" | CatalogueAccess | "Bundles">("Tous");
-  const [selectedStacks, setSelectedStacks] = useState<string[]>(["Next.js 15"]);
+  const [selectedStacks, setSelectedStacks] = useState<string[]>([]);
   const [sort, setSort] = useState<SortValue>("popular");
+  const [page, setPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const stats = useMemo(
+    () => [
+      { value: String(catalogueBoilerplates.length), label: "Boilerplates dispo", accent: false },
+      { value: "12,450+", label: "Déploiements", accent: true },
+      { value: "100%", label: "TypeScript Strict", accent: false },
+    ],
+    []
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -55,6 +64,7 @@ export function CataloguePage() {
 
     const results = catalogueBoilerplates.filter((item) => {
       if (category !== "Tous" && item.category !== category) return false;
+      if (templateType !== "Tous" && item.templateType !== templateType) return false;
 
       if (access !== "Tous") {
         if (access === "Bundles" ? item.access !== "Bundle" : item.access !== access) return false;
@@ -70,6 +80,7 @@ export function CataloguePage() {
         item.name,
         item.description,
         item.category,
+        item.templateType,
         ...item.stacks,
         ...item.tags.map((tag) => tag.label),
       ]
@@ -84,16 +95,19 @@ export function CataloguePage() {
       if (sort === "price") return priceValue(a.price) - priceValue(b.price);
       return b.popularity - a.popularity;
     });
-  }, [access, category, search, selectedStacks, sort]);
+  }, [access, category, search, selectedStacks, sort, templateType]);
 
-  const resultsTotal =
-    filtered.length === catalogueBoilerplates.length ? 24 : filtered.length;
-  const displayedCount = Math.min(filtered.length, 6);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const rangeStart = filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(currentPage * pageSize, filtered.length);
 
   function toggleStack(stack: string) {
     setSelectedStacks((current) =>
       current.includes(stack) ? current.filter((item) => item !== stack) : [...current, stack]
     );
+    setPage(1);
   }
 
   return (
@@ -153,7 +167,10 @@ export function CataloguePage() {
                 ref={searchRef}
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Rechercher par nom, technologie, cas d'usage..."
                 className="h-12 w-full rounded-lg border border-outline-variant/40 bg-surface-container-lowest pl-12 pr-20 text-[14px] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/60 focus:border-primary-container"
               />
@@ -169,7 +186,10 @@ export function CataloguePage() {
               <div className="relative w-full sm:w-auto">
                 <select
                   value={sort}
-                  onChange={(event) => setSort(event.target.value as SortValue)}
+                  onChange={(event) => {
+                    setSort(event.target.value as SortValue);
+                    setPage(1);
+                  }}
                   className="h-12 w-full cursor-pointer appearance-none rounded-lg border border-outline-variant/40 bg-surface-container-lowest pl-4 pr-10 text-[14px] text-on-surface outline-none transition-colors focus:border-primary-container sm:w-43"
                 >
                   {sortOptions.map((option) => (
@@ -186,7 +206,33 @@ export function CataloguePage() {
             </div>
           </div>
 
-          <div className="mt-space-lg flex flex-col gap-space-md xl:flex-row xl:items-center xl:justify-between">
+          <div className="mt-space-lg flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[13px] text-on-surface-variant">Type :</span>
+            {catalogueTemplateTypes.map((item) => {
+              const active = templateType === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setTemplateType(item);
+                    setPage(1);
+                  }}
+                  aria-pressed={active}
+                  className={cn(
+                    "h-9 rounded-lg px-4 text-[14px] transition-colors duration-200",
+                    active
+                      ? "border border-primary-container bg-transparent font-medium text-primary-container"
+                      : "bg-surface-container-low text-secondary-fixed-dim hover:bg-surface-container-high hover:text-on-surface"
+                  )}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-space-md flex flex-col gap-space-md xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               {catalogueCategories.map((item) => {
                 const active = category === item;
@@ -194,7 +240,10 @@ export function CataloguePage() {
                   <button
                     key={item}
                     type="button"
-                    onClick={() => setCategory(item)}
+                    onClick={() => {
+                      setCategory(item);
+                      setPage(1);
+                    }}
                     aria-pressed={active}
                     className={cn(
                       "h-9 rounded-lg px-4 text-[14px] transition-colors duration-200",
@@ -216,7 +265,10 @@ export function CataloguePage() {
                   <button
                     key={item}
                     type="button"
-                    onClick={() => setAccess(item)}
+                    onClick={() => {
+                      setAccess(item);
+                      setPage(1);
+                    }}
                     aria-pressed={active}
                     className={cn(
                       "h-8 rounded-md px-3 text-[13px] transition-colors duration-200",
@@ -260,7 +312,7 @@ export function CataloguePage() {
         </div>
 
         <div className="mt-space-xl grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item) => (
+          {paginated.map((item) => (
             <CatalogueCard key={item.id} item={item} />
           ))}
         </div>
@@ -278,36 +330,41 @@ export function CataloguePage() {
 
         <div className="mt-space-xl flex flex-col gap-space-md border-t border-outline-variant/30 pt-space-lg sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] text-on-surface-variant">
-            Affichage de {filtered.length === 0 ? 0 : 1} à {displayedCount} sur{" "}
-            <span className="font-medium text-on-surface">{resultsTotal}</span> résultats
+            Affichage de {rangeStart} à {rangeEnd} sur{" "}
+            <span className="font-medium text-on-surface">{filtered.length}</span> résultats
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
             <button
               type="button"
               aria-label="Page précédente"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-high text-on-surface-variant transition-colors hover:text-on-surface"
+              onClick={() => setPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-surface-container-high text-on-surface-variant transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={16} />
             </button>
-            {[1, 2, 3, 4].map((page) => (
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
               <button
-                key={page}
+                key={pageNumber}
                 type="button"
-                aria-current={page === 1 ? "page" : undefined}
+                onClick={() => setPage(pageNumber)}
+                aria-current={pageNumber === currentPage ? "page" : undefined}
                 className={cn(
                   "inline-flex h-9 w-9 items-center justify-center rounded-md text-[14px] transition-colors",
-                  page === 1
+                  pageNumber === currentPage
                     ? "bg-primary-container font-semibold text-[#171717]"
                     : "bg-surface-container-high text-on-surface hover:bg-surface-container-highest"
                 )}
               >
-                {page}
+                {pageNumber}
               </button>
             ))}
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-1 rounded-md bg-surface-container-high px-3 text-[14px] text-on-surface transition-colors hover:bg-surface-container-highest"
+              onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages}
+              className="inline-flex h-9 items-center gap-1 rounded-md bg-surface-container-high px-3 text-[14px] text-on-surface transition-colors hover:bg-surface-container-highest disabled:cursor-not-allowed disabled:opacity-40"
             >
               Suivant
               <ChevronRight size={16} />

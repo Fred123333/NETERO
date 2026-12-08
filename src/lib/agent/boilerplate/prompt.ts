@@ -7,11 +7,12 @@ export function blueprintSystemPrompt(recipe: BoilerplateRecipe): string {
     "Produce a precise, buildable boilerplate blueprint as structured JSON.",
     "Only include files that are necessary for a working starter.",
     "Prefer conventional Next.js App Router paths under src/.",
+    `Base recipe: ${recipe.label} (${recipe.id}).`,
     recipe.promptGuidance,
   ].join("\n");
 }
 
-export function blueprintUserPrompt(spec: BoilerplateSpec): string {
+export function blueprintUserPrompt(spec: BoilerplateSpec, recipe: BoilerplateRecipe): string {
   return [
     `Create a blueprint for this boilerplate:`,
     `Title: ${spec.title}`,
@@ -21,7 +22,8 @@ export function blueprintUserPrompt(spec: BoilerplateSpec): string {
     `Target audience: ${spec.targetAudience}`,
     `Features: ${spec.features.join(", ")}`,
     `Preferred stack: ${spec.stack.join(", ")}`,
-    "Recipe: saas-starter (Next.js 16, TypeScript, Tailwind).",
+    `Recipe: ${recipe.id} (${recipe.label}).`,
+    `Required files that must appear in the blueprint: ${recipe.requiredFiles.join(", ")}.`,
     "Return a coherent file list with clear purposes and acceptance criteria.",
   ].join("\n");
 }
@@ -32,6 +34,7 @@ export function fileSystemPrompt(recipe: BoilerplateRecipe): string {
     "Generate exactly one file at a time.",
     "Return ONLY the raw file content. No markdown fences, no explanations.",
     "Code must be complete, typed, and consistent with the blueprint.",
+    `Base recipe: ${recipe.label} (${recipe.id}).`,
     recipe.promptGuidance,
   ].join("\n");
 }

@@ -15,6 +15,19 @@ export interface BoilerplateItem {
 
 export const dashboardBoilerplates: BoilerplateItem[] = [
   {
+    id: "bookshelf-ebook-store",
+    category: "E-commerce",
+    title: "BookShelf — Bibliothèque E-books",
+    description:
+      "Landing page e-commerce complète pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sécurisé Lygos.",
+    tags: ["Next.js", "Tailwind CSS", "Lygos"],
+    rating: "4.9",
+    reviews: 64,
+    badge: "Nouveau",
+    version: "v1.0.0",
+    price: "Gratuit",
+  },
+  {
     id: "saas-ai-copilot",
     category: "IA & Copilotes",
     title: "SaaS AI Copilot Starter",

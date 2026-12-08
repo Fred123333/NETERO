@@ -2,10 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/auth";
 import { defaultAdminSettings, type AdminSettings } from "@/lib/data/platform";
-import { createBoilerplateJob, runBoilerplateJob } from "@/lib/agent/boilerplate/run";
-import { boilerplateSpecSchema } from "@/lib/agent/boilerplate/schema";
 
 export interface AdminActionState {
   ok: boolean;
@@ -22,8 +19,14 @@ async function adminContext() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
-  const profile = await requireAdmin();
-  if (!profile) return null;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profile?.role !== "admin") return null;
+
   return { supabase, user, profile };
 }
 
@@ -377,46 +380,6 @@ export async function createUserApiKey(name: string): Promise<AdminActionState &
   refreshDashboard();
   revalidatePath("/dashboard/cli");
   return { ok: true, message: "Clé créée.", key };
-}
-
-export async function startBoilerplateForge(
-  _previous: AdminActionState & { jobId?: string },
-  formData: FormData
-): Promise<AdminActionState & { jobId?: string }> {
-  const ctx = await adminContext();
-  if (!ctx) return { ...failure("Accès réservé aux administrateurs.") };
-
-  const spec = {
-    title: field(formData, "title"),
-    slug: field(formData, "slug").toLowerCase(),
-    category: field(formData, "category"),
-    description: field(formData, "description"),
-    targetAudience: field(formData, "targetAudience"),
-    features: field(formData, "features").split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean),
-    stack: field(formData, "stack").split(",").map((s) => s.trim()).filter(Boolean),
-  };
-
-  const parsed = boilerplateSpecSchema.safeParse(spec);
-  if (!parsed.success) {
-    return { ...failure(parsed.error.issues[0]?.message ?? "Spécification invalide.") };
-  }
-
-  let jobId: string;
-  try {
-    jobId = await createBoilerplateJob(parsed.data, ctx.user.id);
-  } catch (err) {
-    return { ...failure(err instanceof Error ? err.message : "Impossible de créer le job.") };
-  }
-
-  try {
-    await runBoilerplateJob(jobId);
-  } catch (err) {
-    revalidatePath("/admin/boilerplates");
-    return { ok: false, message: err instanceof Error ? err.message : "Génération échouée.", jobId };
-  }
-
-  revalidateAdmin();
-  return { ok: true, message: "Boilerplate généré. Prêt à être publié en brouillon.", jobId };
 }
 
 export async function publishBoilerplateJob(jobId: string): Promise<AdminActionState> {

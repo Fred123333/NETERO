@@ -27,6 +27,13 @@ export type CatalogueCategory =
   | "Mobile-first"
   | "Micro-services";
 
+export type CatalogueTemplateType =
+  | "Landing page"
+  | "SaaS"
+  | "Admin"
+  | "Portfolio"
+  | "Documentation";
+
 export type CatalogueAccess = "Gratuit" | "Premium" | "Bundle";
 
 export interface CatalogueBoilerplate {
@@ -40,6 +47,7 @@ export interface CatalogueBoilerplate {
   price: string;
   priceLabel: string;
   category: CatalogueCategory;
+  templateType: CatalogueTemplateType;
   access: CatalogueAccess;
   stacks: string[];
   popularity: number;
@@ -52,6 +60,15 @@ export const catalogueCategories: Array<"Tous" | CatalogueCategory> = [
   "E-commerce",
   "Mobile-first",
   "Micro-services",
+];
+
+export const catalogueTemplateTypes: Array<"Tous" | CatalogueTemplateType> = [
+  "Tous",
+  "Landing page",
+  "SaaS",
+  "Admin",
+  "Portfolio",
+  "Documentation",
 ];
 
 export const catalogueAccess: Array<"Tous" | CatalogueAccess | "Bundles"> = [
@@ -67,6 +84,7 @@ export const catalogueStacks = [
   "Prisma",
   "Tailwind CSS",
   "Stripe",
+  "Lygos",
   "LangChain",
   "PostgreSQL",
 ];
@@ -89,6 +107,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     price: "0€",
     priceLabel: "Free",
     category: "IA & Copilotes",
+    templateType: "SaaS",
     access: "Gratuit",
     stacks: ["Next.js 15", "Supabase", "Stripe"],
     popularity: 98,
@@ -110,30 +129,32 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     price: "149€",
     priceLabel: "Licence",
     category: "SaaS B2B",
+    templateType: "Admin",
     access: "Premium",
     stacks: ["Next.js 15", "Prisma", "PostgreSQL"],
     popularity: 95,
   },
   {
-    id: "digital-goods-marketplace",
-    name: "Digital Goods Marketplace",
+    id: "bookshelf-ebook-store",
+    name: "BookShelf — Bibliothèque E-books",
     description:
-      "Plateforme de vente de produits digitaux & licences logicielles : Stripe Connect, stockage Cloudflare R2 et liens de téléchargement sécurisés.",
-    image: "/images/catalogue/digital-goods.png",
+      "Landing page e-commerce complète pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sécurisé Lygos, prête à personnaliser.",
+    image: "/images/catalogue/boilerplate_1.png",
     tags: [
-      { label: "Next.js 15", icon: "code" },
-      { label: "Stripe Connect", icon: "card" },
-      { label: "Cloudflare R2", icon: "cloud" },
-      { label: "Shadcn UI", icon: "grid" },
+      { label: "Next.js", icon: "code" },
+      { label: "Tailwind CSS", icon: "wind" },
+      { label: "Lygos", icon: "card" },
+      { label: "Lucide", icon: "grid" },
     ],
-    rating: 4.8,
-    reviews: 112,
-    price: "129€",
-    priceLabel: "Licence",
+    rating: 4.9,
+    reviews: 64,
+    price: "0€",
+    priceLabel: "Free",
     category: "E-commerce",
-    access: "Premium",
-    stacks: ["Next.js 15", "Stripe"],
-    popularity: 92,
+    templateType: "Landing page",
+    access: "Gratuit",
+    stacks: ["Next.js 15", "Tailwind CSS", "Lygos"],
+    popularity: 99,
   },
   {
     id: "micro-saas-quickstart-solo",
@@ -152,6 +173,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     price: "0€",
     priceLabel: "Free",
     category: "SaaS B2B",
+    templateType: "SaaS",
     access: "Gratuit",
     stacks: ["Next.js 15", "Tailwind CSS"],
     popularity: 90,
@@ -173,6 +195,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     price: "179€",
     priceLabel: "Licence",
     category: "IA & Copilotes",
+    templateType: "SaaS",
     access: "Premium",
     stacks: ["Next.js 15", "LangChain"],
     popularity: 88,
@@ -194,6 +217,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     price: "0€",
     priceLabel: "Free",
     category: "Micro-services",
+    templateType: "Documentation",
     access: "Gratuit",
     stacks: ["Next.js 15"],
     popularity: 85,

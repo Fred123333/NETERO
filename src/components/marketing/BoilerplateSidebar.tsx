@@ -1,17 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Download, CheckCircle2, BadgeCheck, Server } from "lucide-react";
+import Link from "next/link";
+import {
+  Sparkles,
+  Download,
+  CheckCircle2,
+  BadgeCheck,
+  Server,
+  Eye,
+} from "lucide-react";
 import { CopyButton } from "@/components/shared/CopyButton";
 
 interface Props {
+  boilerplateId: string;
   priceSolo: number;
   priceAgency: number;
   cliCommand: string;
+  downloadUrl: string;
+  repoUrl: string;
 }
 
-export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props) {
+export function BoilerplateSidebar({
+  boilerplateId,
+  priceSolo,
+  priceAgency,
+  cliCommand,
+  downloadUrl,
+  repoUrl,
+}: Props) {
   const [license, setLicense] = useState<"solo" | "agency">("solo");
+  const isFree = priceSolo === 0;
   const price = license === "solo" ? priceSolo : priceAgency;
 
   return (
@@ -21,70 +40,87 @@ export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props
           <div className="flex items-baseline justify-between">
             <div className="flex items-baseline gap-1">
               <span className="text-headline-lg font-bold text-on-surface">
-                {price}€
+                {isFree ? "Gratuit" : `${price}€`}
               </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
-                paiement unique
-              </span>
+              {!isFree && (
+                <span className="font-body-sm text-body-sm text-on-surface-variant">
+                  paiement unique
+                </span>
+              )}
             </div>
             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm font-semibold">
-              Accès Immédiat
+              {isFree ? "Open Source" : "Accès Immédiat"}
             </span>
           </div>
           <p className="font-body-sm text-body-sm text-primary-text flex items-center gap-1 font-medium">
             <Sparkles size={15} />
-            Ou inclus dans le Pass All-Access NETERO
+            {isFree
+              ? "Code source disponible gratuitement sur GitHub"
+              : "Ou inclus dans le Pass All-Access NETERO"}
           </p>
         </div>
 
-        <div className="flex flex-col gap-space-xs">
-          <label className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-            Choisir une licence :
-          </label>
-          <div className="grid grid-cols-2 gap-space-xs bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/20">
-            <button
-              onClick={() => setLicense("solo")}
-              className={`flex flex-col items-center justify-center py-2 px-1 rounded transition-all ${
-                license === "solo"
-                  ? "bg-surface-container-high text-on-surface shadow-sm"
-                  : "text-on-surface-variant hover:text-on-surface"
-              }`}
-              type="button"
-            >
-              <span className="font-label-md text-label-md font-bold">Licence Solo</span>
-              <span className="font-label-sm text-[11px]">{priceSolo}€ • 1 Projet</span>
-            </button>
-            <button
-              onClick={() => setLicense("agency")}
-              className={`flex flex-col items-center justify-center py-2 px-1 rounded transition-all ${
-                license === "agency"
-                  ? "bg-surface-container-high text-on-surface shadow-sm"
-                  : "text-on-surface-variant hover:text-on-surface"
-              }`}
-              type="button"
-            >
-              <span className="font-label-md text-label-md font-bold">Agence & Équipe</span>
-              <span className="font-label-sm text-[11px]">{priceAgency}€ • Illimité</span>
-            </button>
+        {!isFree && (
+          <div className="flex flex-col gap-space-xs">
+            <label className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+              Choisir une licence :
+            </label>
+            <div className="grid grid-cols-2 gap-space-xs bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/20">
+              <button
+                onClick={() => setLicense("solo")}
+                className={`flex flex-col items-center justify-center py-2 px-1 rounded transition-all ${
+                  license === "solo"
+                    ? "bg-surface-container-high text-on-surface shadow-sm"
+                    : "text-on-surface-variant hover:text-on-surface"
+                }`}
+                type="button"
+              >
+                <span className="font-label-md text-label-md font-bold">Licence Solo</span>
+                <span className="font-label-sm text-[11px]">{priceSolo}€ • 1 Projet</span>
+              </button>
+              <button
+                onClick={() => setLicense("agency")}
+                className={`flex flex-col items-center justify-center py-2 px-1 rounded transition-all ${
+                  license === "agency"
+                    ? "bg-surface-container-high text-on-surface shadow-sm"
+                    : "text-on-surface-variant hover:text-on-surface"
+                }`}
+                type="button"
+              >
+                <span className="font-label-md text-label-md font-bold">Agence & Équipe</span>
+                <span className="font-label-sm text-[11px]">{priceAgency}€ • Illimité</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
-        <button className="w-full py-space-sm px-space-md rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]">
+        <a
+          href={`/api/boilerplates/${boilerplateId}/download`}
+          className="w-full py-space-sm px-space-md rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]"
+        >
           <Download size={20} />
-          <span>Débloquer le Boilerplate</span>
-        </button>
+          <span>{isFree ? "TǸlǸcharger le boilerplate" : "DǸbloquer le Boilerplate"}</span>
+        </a>
 
-        <CopyButton text={cliCommand} />
+        <Link
+          href="/boilerplates"
+          className="w-full py-2.5 px-space-md rounded-lg border border-outline-variant/40 bg-surface-container text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 transition-colors hover:bg-surface-container-high"
+        >
+          <Eye size={18} />
+          <span>Voir l&apos;aperçu des boilerplates</span>
+        </Link>
+
+        <CopyButton text={cliCommand} label="Installer via la CLI :" />
 
         <div className="flex flex-col gap-2.5 pt-space-xs">
           <span className="font-label-sm text-label-sm font-semibold text-on-surface">
             Ce qui est inclus :
           </span>
           {[
-            "Code source complet GitHub (accès direct au repo privé)",
-            "Support Discord prioritaire 24/7 avec les créateurs",
-            "Mises à jour à vie gratuites (incluant Next.js major)",
-            "Documentation pas à pas de 45 pages & vidéos d'onboarding",
+            "Code source complet disponible sur GitHub",
+            "Documentation pas à pas pour démarrer",
+            "Mises à jour gratuites du template",
+            "Personnalisation illimitée pour vos projets",
           ].map((t) => (
             <div
               key={t}
@@ -100,10 +136,12 @@ export function BoilerplateSidebar({ priceSolo, priceAgency, cliCommand }: Props
           <BadgeCheck size={24} className="text-primary-text shrink-0" />
           <div className="flex flex-col">
             <span className="font-label-sm text-label-sm font-semibold text-on-surface">
-              Garantie 14 jours
+              {isFree ? "Licence open source" : "Garantie 14 jours"}
             </span>
             <span className="font-body-sm text-[11px] text-on-surface-variant">
-              Satisfait ou intégralement remboursé sans justification.
+              {isFree
+                ? "Téléchargez, modifiez et déployez sans restriction."
+                : "Satisfait ou intégralement remboursé sans justification."}
             </span>
           </div>
         </div>
