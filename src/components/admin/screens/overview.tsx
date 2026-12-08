@@ -149,7 +149,7 @@ export function AdminOverviewScreen({ data }: { data: OverviewData }) {
             hint={kpi.hint}
             trend={kpi.trend}
             icon={<AdminKpiIcon name={kpi.icon} />}
-            accent={kpi.icon === "euro"}
+            accent={kpi.icon === "euro" || kpi.icon === "credit-card"}
           />
         ))}
       </div>
@@ -177,11 +177,11 @@ export function AdminOverviewScreen({ data }: { data: OverviewData }) {
         <AdminPanel>
           <AdminPanelHeader
             title="Revenus mensuels & MRR"
-            description={mrrData.length ? `Moyenne ${(average / 1000).toFixed(1)}k €/mois sur la période` : "Aucune donnée de revenu"}
+            description={mrrData.length ? `Moyenne ${(average / 1000).toFixed(1)}k FCFA/mois sur la période` : "Aucune donnée de revenu"}
             action={<AdminTabs tabs={mrrRanges} value={mrrRange} onChange={setMrrRange} />}
           />
           <div className="flex flex-wrap items-center gap-4 px-4 pb-1 sm:px-5">
-            <LegendDot color="#FFFFFF" label="MRR net" value={`${(currentMrr / 1000).toFixed(1)}k €`} />
+            <LegendDot color="#FFFFFF" label="MRR net" value={`${(currentMrr / 1000).toFixed(1)}k FCFA`} />
             {mom !== null && (
               <span className={`inline-flex items-center gap-1 text-[10px] ${mom >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                 <ArrowUpRight size={11} /> {formatPercent(mom)}

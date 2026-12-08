@@ -187,8 +187,8 @@ export function AdminStatsScreen({ data }: { data: StatsData }) {
             description="Transactions réelles et projection"
           />
           <div className="flex flex-wrap items-center gap-4 px-4 pb-1 sm:px-5">
-            <LegendDot color="#FFFFFF" label="Réel" value={`${Math.round(lastReal).toLocaleString("fr-FR")} €`} />
-            <LegendDot color="#8E9192" label="Projection" value={`${Math.round(lastProjection).toLocaleString("fr-FR")} €`} />
+            <LegendDot color="#FFFFFF" label="Réel" value={`${Math.round(lastReal).toLocaleString("fr-FR")} FCFA`} />
+            <LegendDot color="#8E9192" label="Projection" value={`${Math.round(lastProjection).toLocaleString("fr-FR")} FCFA`} />
           </div>
           <div className="px-2 pb-3 sm:px-3">
             {projectionValues.length ? (

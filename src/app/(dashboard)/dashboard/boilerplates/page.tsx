@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import {
   ArrowRight,
   Download,
@@ -31,6 +32,7 @@ const categories = [
 ];
 
 export default async function BoilerplatesPage() {
+  await connection();
   const t = createTranslator(await getLang());
   return (
     <div className="mx-auto max-w-7xl space-y-6">

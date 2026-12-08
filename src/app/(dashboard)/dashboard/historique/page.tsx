@@ -4,6 +4,7 @@ import {
   Activity,
   CheckCircle2,
   Clock,
+  Download,
   History,
   Loader2,
   Search,
@@ -60,14 +61,14 @@ function RunRow({ run, t }: { run: UserRun; t: Translator }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1 font-body-sm text-[11px] text-on-surface-variant lg:w-64 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 font-body-sm text-[11px] text-on-surface-variant lg:w-72 lg:grid-cols-2">
           <span className="inline-flex items-center gap-1">
             <Clock size={11} />
             {formatDateTime(run.createdAt)}
           </span>
           <span className="inline-flex items-center gap-1">
             <Zap size={11} className="text-primary-text" />
-            {run.credits} {t("crédits")}
+            {run.credits} {t("crǸdits")}
           </span>
           <span className="inline-flex items-center gap-1">
             <Terminal size={11} />
@@ -77,6 +78,15 @@ function RunRow({ run, t }: { run: UserRun; t: Translator }) {
             <Activity size={11} />
             {run.duration} s
           </span>
+          {run.files > 0 && (
+            <a
+              href={`/api/ai/runs/${run.id}/download`}
+              className="col-span-2 mt-1 inline-flex items-center gap-1 font-medium text-primary-text hover:underline"
+            >
+              <Download size={11} />
+              Télécharger le ZIP
+            </a>
+          )}
         </div>
       </div>
     </div>

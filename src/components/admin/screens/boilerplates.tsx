@@ -343,6 +343,21 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
     });
   }
 
+  function deleteJob(jobId: string) {
+    if (!confirm("Supprimer ce job IA et son historique ?")) return;
+    startTransition(async () => {
+      try {
+        const res = await fetch(`/api/admin/boilerplate-jobs/${jobId}`, { method: "DELETE" });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !data.ok) throw new Error(data.error || "Suppression impossible.");
+        toast.success("Job supprimé.");
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Suppression impossible.");
+      }
+    });
+  }
+
   return (
     <div className="mx-auto max-w-[1240px] space-y-4">
       <AdminPageHeader
@@ -496,6 +511,7 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
                   {job.status === "done" && (
                     <AdminButton size="sm" onClick={() => publishJob(job.id)} disabled={isPending}>Publier brouillon</AdminButton>
                   )}
+                  <AdminButton size="sm" variant="danger" onClick={() => deleteJob(job.id)} disabled={isPending}>Supprimer</AdminButton>
                 </div>
               </div>
             ))

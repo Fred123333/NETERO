@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ArrowRight, Compass, Heart, Layers, Sparkles } from "lucide-react";
@@ -12,14 +12,14 @@ import { createTranslator } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
-  title: "Mes favoris — NETERO",
+  title: "Mes favoris â€” NETERO",
 };
 
 export const instant = false;
 
 type BoilerplateRow = Record<string, unknown>;
 
-function text(value: unknown, fallback = "—") {
+function text(value: unknown, fallback = "â€”") {
   if (typeof value === "string" && value.trim()) return value;
   if (typeof value === "number") return String(value);
   return fallback;
@@ -31,8 +31,8 @@ function stackOf(value: unknown): string[] {
 
 function priceOf(value: unknown) {
   const amount = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(amount)) return "—";
-  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount)} €`;
+  if (!Number.isFinite(amount)) return "â€”";
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount)} â‚¬`;
 }
 
 async function removeFavoriteAction(formData: FormData) {
@@ -60,9 +60,9 @@ export default async function FavorisPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        eyebrow={t("Bibliothèque favoris")}
+        eyebrow={t("BibliothÃ¨que favoris")}
         title={t("Mes favoris")}
-        description={t("Retrouvez les boilerplates épinglés depuis le catalogue et retirez ceux que vous n'utilisez plus.")}
+        description={t("Retrouvez les boilerplates Ã©pinglÃ©s depuis le catalogue et retirez ceux que vous n'utilisez plus.")}
         actions={
           <Link
             href="/dashboard/boilerplates"
@@ -76,7 +76,7 @@ export default async function FavorisPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
         <StatTile
-          label={t("Favoris épinglés")}
+          label={t("Favoris Ã©pinglÃ©s")}
           value={String(favorites.length)}
           hint={t("sur votre compte")}
           icon={<Heart size={16} />}
@@ -89,7 +89,7 @@ export default async function FavorisPage() {
           icon={<Layers size={16} />}
         />
         <StatTile
-          label={t("Catégories couvertes")}
+          label={t("CatÃ©gories couvertes")}
           value={String(categories.length)}
           hint={t("parmi vos favoris")}
           icon={<Sparkles size={16} />}
@@ -103,7 +103,7 @@ export default async function FavorisPage() {
             {t("Aucun favori pour le moment")}
           </h2>
           <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
-            {t("Parcourez le catalogue des boilerplates et épinglez les modèles qui vous intéressent.")}
+            {t("Parcourez le catalogue des boilerplates et Ã©pinglez les modÃ¨les qui vous intÃ©ressent.")}
           </p>
           <Link
             href="/dashboard/boilerplates"
@@ -168,12 +168,12 @@ export default async function FavorisPage() {
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-outline-variant/15 pt-3 font-body-sm text-[11px] text-on-surface-variant">
-                          <span className="font-code text-[10px]">{text(b.version, "—")}</span>
+                          <span className="font-code text-[10px]">{text(b.version, "â€”")}</span>
                           <span>{text(b.tag)}</span>
                           <StatusPill tone="neutral">{priceOf(b.price)}</StatusPill>
                         </div>
                         <div className="mt-2 font-body-sm text-[10px] text-on-surface-variant">
-                          {t(text(b.status, "Statut inconnu"))} • {text(b.clones, "0")} {t("clones")} • {t("maj le")}{" "}
+                          {t(text(b.status, "Statut inconnu"))} â€¢ {text(b.clones, "0")} {t("clones")} â€¢ {t("maj le")}{" "}
                           {formatDate(text(b.updated_at, ""))}
                         </div>
 
@@ -182,7 +182,7 @@ export default async function FavorisPage() {
                             href={`/dashboard/boilerplates/${String(b.id)}`}
                             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-[12px] font-semibold text-on-surface transition-colors hover:bg-surface-container-high cursor-pointer"
                           >
-                            {t("Consulter les détails")}
+                            {t("Consulter les dÃ©tails")}
                             <ArrowRight size={14} />
                           </Link>
                           <form action={removeFavoriteAction}>
@@ -209,12 +209,13 @@ export default async function FavorisPage() {
       <Panel>
         <PanelHeader
           title={t("Synchronisation")}
-          description={t("Vos favoris sont enregistrés dans votre compte et partagés entre vos appareils.")}
+          description={t("Vos favoris sont enregistrÃ©s dans votre compte et partagÃ©s entre vos appareils.")}
           icon={<Sparkles size={18} />}
           action={<StatusPill tone="success">{t("{count} favori(s)", { count: favorites.length })}</StatusPill>}
         />
-        <EmptyHint>{t("Les modifications apportées à vos favoris sont enregistrées immédiatement.")}</EmptyHint>
+        <EmptyHint>{t("Les modifications apportÃ©es Ã  vos favoris sont enregistrÃ©es immÃ©diatement.")}</EmptyHint>
       </Panel>
     </div>
   );
 }
+

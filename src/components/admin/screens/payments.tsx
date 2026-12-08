@@ -173,7 +173,7 @@ export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
             hint={kpi.hint}
             trend={kpi.trend}
             icon={<AdminKpiIcon name={kpi.icon} />}
-            accent={kpi.icon === "euro"}
+            accent={kpi.icon === "euro" || kpi.icon === "credit-card"}
           />
         ))}
       </div>
@@ -185,10 +185,10 @@ export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
           action={<AdminTabs tabs={ranges} value={range} onChange={setRange} />}
         />
         <div className="flex flex-wrap items-center gap-4 px-4 pb-1 sm:px-5">
-          <LegendDot color="#FFFFFF" label="Revenu" value={`${last.mrr.toLocaleString("fr-FR")} € (${last.label})`} />
+          <LegendDot color="#FFFFFF" label="Revenu" value={`${last.mrr.toLocaleString("fr-FR")} FCFA (${last.label})`} />
           <LegendDot color="#3A3939" label="Volume" value={`${last.volume}`} />
           <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-emerald-400">
-            <ArrowUpRight size={11} /> Pic : {peak.label} • {peak.mrr.toLocaleString("fr-FR")} €
+            <ArrowUpRight size={11} /> Pic : {peak.label} • {peak.mrr.toLocaleString("fr-FR")} FCFA
           </span>
         </div>
         <div className="px-2 pb-3 sm:px-3">
@@ -223,7 +223,7 @@ export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
               </AdminSelect>
             </label>
             <label className="space-y-1">
-              <FieldLabel>Montant minimum (€)</FieldLabel>
+              <FieldLabel>Montant minimum (FCFA)</FieldLabel>
               <AdminInput value={minAmount} onChange={(event) => setMinAmount(event.target.value)} placeholder="0" inputMode="numeric" className="h-8 w-[140px]" />
             </label>
             <AdminButton size="sm" variant="ghost" onClick={() => { setStatus("Tous"); setMethod("Tous"); setMinAmount(""); }}>
@@ -375,7 +375,7 @@ export function AdminPaymentsScreen({ data }: { data: PaymentsData }) {
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
-              <FieldLabel>Montant (€)</FieldLabel>
+              <FieldLabel>Montant (FCFA)</FieldLabel>
               <AdminInput name="amount" required inputMode="numeric" placeholder="0" />
             </label>
             <label className="block space-y-1">

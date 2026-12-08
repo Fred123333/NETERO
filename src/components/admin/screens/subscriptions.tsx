@@ -462,7 +462,7 @@ export function AdminSubscriptionsScreen({ data }: { data: SubscriptionsData }) 
             </AdminSelect>
           </label>
           <label className="block space-y-1">
-            <FieldLabel>Montant facturé (€)</FieldLabel>
+            <FieldLabel>Montant facturé (FCFA)</FieldLabel>
             <AdminInput name="amount" required inputMode="numeric" placeholder="0" />
           </label>
           {error && (

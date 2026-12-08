@@ -1,4 +1,4 @@
-export type CatalogueTagIcon =
+﻿export type CatalogueTagIcon =
   | "code"
   | "briefcase"
   | "database"
@@ -94,7 +94,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     id: "saas-ai-matrix-starter",
     name: "SaaS AI Matrix Starter",
     description:
-      "Template de référence pour micro-SaaS d'intelligence artificielle : streaming LLM tokens, mémoire sémantique et facturation à l'usage.",
+      "Template de rÃ©fÃ©rence pour micro-SaaS d'intelligence artificielle : streaming LLM tokens, mÃ©moire sÃ©mantique et facturation Ã  l'usage.",
     image: "/images/catalogue/saas-ai-matrix.png",
     tags: [
       { label: "Next.js 15", icon: "code" },
@@ -104,7 +104,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 4.9,
     reviews: 248,
-    price: "0€",
+    price: "0â‚¬",
     priceLabel: "Free",
     category: "IA & Copilotes",
     templateType: "SaaS",
@@ -116,7 +116,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     id: "b2b-enterprise-multi-tenant",
     name: "B2B Enterprise Multi-Tenant",
     description:
-      "Architecture multitenant prête pour les PME et grands comptes : sous-domaines automatisés, RBAC granulaire et facturation par siège.",
+      "Architecture multitenant prÃªte pour les PME et grands comptes : sous-domaines automatisÃ©s, RBAC granulaire et facturation par siÃ¨ge.",
     image: "/images/catalogue/b2b-enterprise.png",
     tags: [
       { label: "Next.js 15", icon: "code" },
@@ -126,7 +126,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 4.95,
     reviews: 94,
-    price: "149€",
+    price: "149â‚¬",
     priceLabel: "Licence",
     category: "SaaS B2B",
     templateType: "Admin",
@@ -136,9 +136,9 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
   },
   {
     id: "bookshelf-ebook-store",
-    name: "BookShelf — Bibliothèque E-books",
+    name: "BookShelf â€” BibliothÃ¨que E-books",
     description:
-      "Landing page e-commerce complète pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sécurisé Lygos, prête à personnaliser.",
+      "Landing page e-commerce complÃ¨te pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sÃ©curisÃ© Lygos, prÃªte Ã  personnaliser.",
     image: "/images/catalogue/boilerplate_1.png",
     tags: [
       { label: "Next.js", icon: "code" },
@@ -148,7 +148,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 4.9,
     reviews: 64,
-    price: "0€",
+    price: "0â‚¬",
     priceLabel: "Free",
     category: "E-commerce",
     templateType: "Landing page",
@@ -160,7 +160,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     id: "micro-saas-quickstart-solo",
     name: "Micro-SaaS Quickstart Solo",
     description:
-      "Conçu pour les indie hackers désirant expédier un MVP en un week-end : base SQLite distribuée, intégration paiements et déploiement en un clic.",
+      "ConÃ§u pour les indie hackers dÃ©sirant expÃ©dier un MVP en un week-end : base SQLite distribuÃ©e, intÃ©gration paiements et dÃ©ploiement en un clic.",
     image: "/images/catalogue/micro-saas.png",
     tags: [
       { label: "Next.js 15", icon: "code" },
@@ -170,7 +170,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 4.7,
     reviews: 319,
-    price: "0€",
+    price: "0â‚¬",
     priceLabel: "Free",
     category: "SaaS B2B",
     templateType: "SaaS",
@@ -182,7 +182,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     id: "autonomous-agent-platform",
     name: "Autonomous Agent Platform",
     description:
-      "Orchestration complète d'agents autonomes avec pont Python FastAPI asynchrone, indexation vectorielle Pinecone et supervision des graphes.",
+      "Orchestration complÃ¨te d'agents autonomes avec pont Python FastAPI asynchrone, indexation vectorielle Pinecone et supervision des graphes.",
     image: "/images/catalogue/autonomous-agent.png",
     tags: [
       { label: "Next.js 15", icon: "code" },
@@ -192,7 +192,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 5.0,
     reviews: 38,
-    price: "179€",
+    price: "179â‚¬",
     priceLabel: "Licence",
     category: "IA & Copilotes",
     templateType: "SaaS",
@@ -204,7 +204,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     id: "devtools-docs-blog-engine",
     name: "DevTools Docs & Blog Engine",
     description:
-      "Le socle optimal pour vos documentations techniques d'API : rendu MDX ultra-rapide, recherche Algolia instantanée et référencement optimisé.",
+      "Le socle optimal pour vos documentations techniques d'API : rendu MDX ultra-rapide, recherche Algolia instantanÃ©e et rÃ©fÃ©rencement optimisÃ©.",
     image: "/images/catalogue/devtools-docs.png",
     tags: [
       { label: "Next.js 15", icon: "code" },
@@ -214,7 +214,7 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     ],
     rating: 4.85,
     reviews: 160,
-    price: "0€",
+    price: "0â‚¬",
     priceLabel: "Free",
     category: "Micro-services",
     templateType: "Documentation",
@@ -223,3 +223,4 @@ export const catalogueBoilerplates: CatalogueBoilerplate[] = [
     popularity: 85,
   },
 ];
+

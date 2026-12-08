@@ -160,11 +160,11 @@ export function RegisterForm() {
             />
             <span>
               J&apos;accepte les{" "}
-              <Link href="#" className="text-primary-text hover:underline">
-                conditions générales
+              <Link href="/conditions-utilisation" className="text-primary-text hover:underline">
+                conditions génèrales
               </Link>{" "}
               et la{" "}
-              <Link href="#" className="text-primary-text hover:underline">
+              <Link href="/politique-confidentialite" className="text-primary-text hover:underline">
                 politique de confidentialité
               </Link>
               .

@@ -1,4 +1,4 @@
-export type Tone = "success" | "warning" | "info" | "neutral" | "danger";
+﻿export type Tone = "success" | "warning" | "info" | "neutral" | "danger";
 
 export interface BoilerplateItem {
   id: string;
@@ -17,9 +17,9 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
   {
     id: "bookshelf-ebook-store",
     category: "E-commerce",
-    title: "BookShelf — Bibliothèque E-books",
+    title: "BookShelf â€” BibliothÃ¨que E-books",
     description:
-      "Landing page e-commerce complète pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sécurisé Lygos.",
+      "Landing page e-commerce complÃ¨te pour vendre des e-books : catalogue filtrable par genre, fiches produits, panier et paiement sÃ©curisÃ© Lygos.",
     tags: ["Next.js", "Tailwind CSS", "Lygos"],
     rating: "4.9",
     reviews: 64,
@@ -32,7 +32,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "IA & Copilotes",
     title: "SaaS AI Copilot Starter",
     description:
-      "Stack de référence avec chat en streaming, persistance vectorielle pgvector, facturation Stripe unifiée et webhooks pré-configurés.",
+      "Stack de rÃ©fÃ©rence avec chat en streaming, persistance vectorielle pgvector, facturation Stripe unifiÃ©e et webhooks prÃ©-configurÃ©s.",
     tags: ["Next.js 15", "AI SDK", "pgvector", "Stripe"],
     rating: "4.9",
     reviews: 142,
@@ -45,7 +45,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "SaaS B2B",
     title: "B2B Multi-Tenant Platform",
     description:
-      "Isolation de bases de données par sous-domaine, contrôle d'accès granulaire RBAC, audit logs et intégration SAML SSO.",
+      "Isolation de bases de donnÃ©es par sous-domaine, contrÃ´le d'accÃ¨s granulaire RBAC, audit logs et intÃ©gration SAML SSO.",
     tags: ["Next.js 15", "Prisma", "RBAC"],
     rating: "4.8",
     reviews: 98,
@@ -57,7 +57,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "SaaS B2B",
     title: "Nexus Enterprise Engine",
     description:
-      "Architecture multi-tenant avec gestion des équipes, rôles RBAC granulaires et routing subdomain dynamique.",
+      "Architecture multi-tenant avec gestion des Ã©quipes, rÃ´les RBAC granulaires et routing subdomain dynamique.",
     tags: ["Stripe", "Tailwind v4", "Turborepo"],
     rating: "4.9",
     reviews: 89,
@@ -69,7 +69,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "Micro-services",
     title: "Orbit Micro-Gateway",
     description:
-      "Passerelle d'API Edge distribuée intégrant limitation de débit Upstash Redis, validation JWT et documentation OpenAPI.",
+      "Passerelle d'API Edge distribuÃ©e intÃ©grant limitation de dÃ©bit Upstash Redis, validation JWT et documentation OpenAPI.",
     tags: ["Edge Runtime", "Upstash", "OpenAPI"],
     rating: "4.7",
     reviews: 73,
@@ -81,7 +81,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "E-commerce",
     title: "Aura Headless Commerce",
     description:
-      "Expérience d'achat ultra-rapide (<100ms) avec rendu dynamique ISR, recherche Algolia et paiement Apple Pay.",
+      "ExpÃ©rience d'achat ultra-rapide (<100ms) avec rendu dynamique ISR, recherche Algolia et paiement Apple Pay.",
     tags: ["Next.js 15", "Stripe", "Algolia"],
     rating: "4.8",
     reviews: 61,
@@ -93,7 +93,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "IA & Copilotes",
     title: "Cognitive Agent Starter",
     description:
-      "Copilote autonome avec streaming temps réel, vector database pgvector et orchestration d'agents LangChain.",
+      "Copilote autonome avec streaming temps rÃ©el, vector database pgvector et orchestration d'agents LangChain.",
     tags: ["AI SDK", "Prisma", "pgvector"],
     rating: "4.9",
     reviews: 115,
@@ -105,7 +105,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "SaaS B2B",
     title: "Collab Space Hub",
     description:
-      "Isolation par Organisation ID, switch d'équipe instantané, invitations sécurisées et quotas d'abonnements.",
+      "Isolation par Organisation ID, switch d'Ã©quipe instantanÃ©, invitations sÃ©curisÃ©es et quotas d'abonnements.",
     tags: ["Next.js 15", "Supabase", "Auth"],
     rating: "4.8",
     reviews: 52,
@@ -117,7 +117,7 @@ export const dashboardBoilerplates: BoilerplateItem[] = [
     category: "IA & Copilotes",
     title: "VectorDoc RAG Suite",
     description:
-      "Pipeline complet de parsing PDF/Docx, génération d'embeddings asynchrones et recherche sémantique.",
+      "Pipeline complet de parsing PDF/Docx, gÃ©nÃ©ration d'embeddings asynchrones et recherche sÃ©mantique.",
     tags: ["Next.js 15", "Inngest", "pgvector"],
     rating: "4.7",
     reviews: 44,
@@ -145,9 +145,9 @@ export const dashboardProjects: ProjectItem[] = [
     category: "IA Agentic",
     version: "v1.4",
     description:
-      "Moteur d'assistance contextuelle pour développeurs avec embeddings vectoriels et streaming SSE.",
+      "Moteur d'assistance contextuelle pour dÃ©veloppeurs avec embeddings vectoriels et streaming SSE.",
     stack: ["Next.js 15", "Supabase", "LangChain", "Tailwind"],
-    status: "Déployé Vercel",
+    status: "DÃ©ployÃ© Vercel",
     tone: "success",
     date: "Hier",
   },
@@ -157,9 +157,9 @@ export const dashboardProjects: ProjectItem[] = [
     category: "E-commerce",
     version: "v2.0",
     description:
-      "Plateforme e-commerce modulaire à haute performance avec gestion multi-devises et panier persistant.",
+      "Plateforme e-commerce modulaire Ã  haute performance avec gestion multi-devises et panier persistant.",
     stack: ["Next.js 15", "Stripe Billing", "Prisma ORM"],
-    status: "Déployé Vercel",
+    status: "DÃ©ployÃ© Vercel",
     tone: "success",
     date: "Il y a 2 jours",
   },
@@ -169,7 +169,7 @@ export const dashboardProjects: ProjectItem[] = [
     category: "Micro-SaaS",
     version: "v1.1",
     description:
-      "CRM ultra-léger pour freelances et solopreneurs avec génération automatique de devis et factures.",
+      "CRM ultra-lÃ©ger pour freelances et solopreneurs avec gÃ©nÃ©ration automatique de devis et factures.",
     stack: ["Next.js 15", "Supabase", "Zod", "Shadcn/UI"],
     status: "Local Staging",
     tone: "info",
@@ -178,14 +178,14 @@ export const dashboardProjects: ProjectItem[] = [
   {
     id: "synth-voice-api",
     name: "synth-voice-api",
-    category: "IA Générative",
+    category: "IA GÃ©nÃ©rative",
     version: "v0.4",
     description:
-      "Passerelle API de clonage vocal et synthèse multilingue avec pipeline WebSockets à faible latence.",
+      "Passerelle API de clonage vocal et synthÃ¨se multilingue avec pipeline WebSockets Ã  faible latence.",
     stack: ["FastAPI", "Next.js SDK", "Redis", "Docker"],
-    status: "Déployé Vercel",
+    status: "DÃ©ployÃ© Vercel",
     tone: "success",
-    date: "10 févr. 2025",
+    date: "10 fÃ©vr. 2025",
   },
   {
     id: "ledger-pay-flow",
@@ -193,7 +193,7 @@ export const dashboardProjects: ProjectItem[] = [
     category: "Fintech",
     version: "v0.0.3",
     description:
-      "Infrastructure de réconciliation comptable instantanée avec passerelles SEPA instantané.",
+      "Infrastructure de rÃ©conciliation comptable instantanÃ©e avec passerelles SEPA instantanÃ©.",
     stack: ["Next.js 15", "PostgreSQL"],
     status: "Brouillon",
     tone: "neutral",
@@ -205,7 +205,7 @@ export const dashboardProjects: ProjectItem[] = [
     category: "SaaS Enterprise",
     version: "v0.9",
     description:
-      "Portail client B2B multi-organisations avec authentification SSO/SAML, logs d'audit et gestion des rôles.",
+      "Portail client B2B multi-organisations avec authentification SSO/SAML, logs d'audit et gestion des rÃ´les.",
     stack: ["Next.js 15", "Clerk Auth", "Resend", "Turborepo"],
     status: "Staging",
     tone: "warning",
@@ -217,11 +217,11 @@ export const dashboardProjects: ProjectItem[] = [
     category: "DevTools",
     version: "v0.1.0",
     description:
-      "Tableau de bord de monitoring de coûts Cloud AWS/GCP avec alertes prédictives et rapports.",
+      "Tableau de bord de monitoring de coÃ»ts Cloud AWS/GCP avec alertes prÃ©dictives et rapports.",
     stack: ["Next.js 15", "ClickHouse", "Tremor"],
     status: "Brouillon Local",
     tone: "neutral",
-    date: "02 févr. 2025",
+    date: "02 fÃ©vr. 2025",
   },
 ];
 
@@ -239,17 +239,17 @@ export const invoices: Invoice[] = [
     date: "14/10/2024",
     reference: "INV-2024-B841",
     designation: "Netero Pro All-Access (Licence Lifetime)",
-    amount: "299,00 €",
-    status: "Payé",
-    method: "Visa •••• 4242",
+    amount: "299,00 â‚¬",
+    status: "PayÃ©",
+    method: "Visa â€¢â€¢â€¢â€¢ 4242",
   },
   {
     date: "02/09/2024",
     reference: "INV-2024-7102",
-    designation: "Pack +100 Crédits Génération IA",
-    amount: "29,00 €",
-    status: "Payé",
-    method: "Visa •••• 4242",
+    designation: "Pack +100 CrÃ©dits GÃ©nÃ©ration IA",
+    amount: "29,00 â‚¬",
+    status: "PayÃ©",
+    method: "Visa â€¢â€¢â€¢â€¢ 4242",
   },
 ];
 
@@ -272,13 +272,13 @@ export const historyRuns: HistoryRun[] = [
     project: "Argos-Portal v1.2",
     category: "DevOps SaaS",
     prompt:
-      "Portail d'observabilité multi-tenant pour conteneurs Docker avec ingestion temps réel.",
+      "Portail d'observabilitÃ© multi-tenant pour conteneurs Docker avec ingestion temps rÃ©el.",
     stack: ["Next.js 15", "App Router", "ClickHouse"],
-    date: "À l'instant (14:38)",
+    date: "Ã€ l'instant (14:38)",
     cluster: "Cluster GPU-A100-FR",
     status: "En cours",
     tone: "warning",
-    build: "—",
+    build: "â€”",
     nodes: "1 420 AST",
     credits: 4,
   },
@@ -286,11 +286,11 @@ export const historyRuns: HistoryRun[] = [
     project: "TaskPulse-SaaS",
     category: "SaaS B2B",
     prompt:
-      "Génération complète d'un SaaS de gestion de tâches avec Prisma ORM, abonnements Stripe et RBAC.",
+      "GÃ©nÃ©ration complÃ¨te d'un SaaS de gestion de tÃ¢ches avec Prisma ORM, abonnements Stripe et RBAC.",
     stack: ["Next.js 15", "PostgreSQL", "Stripe"],
-    date: "Aujourd'hui à 14:32",
+    date: "Aujourd'hui Ã  14:32",
     cluster: "Cluster GPU-A100-FR",
-    status: "Succès",
+    status: "SuccÃ¨s",
     tone: "success",
     build: "41.2s",
     nodes: "2 180 AST",
@@ -299,11 +299,11 @@ export const historyRuns: HistoryRun[] = [
   {
     project: "Pulse-Copilot v1.4",
     category: "IA Agentic",
-    prompt: "Assistant IA génératif connecté aux API OpenAI et Anthropic avec streaming UI.",
+    prompt: "Assistant IA gÃ©nÃ©ratif connectÃ© aux API OpenAI et Anthropic avec streaming UI.",
     stack: ["Next.js 15", "Tailwind v4", "Redis"],
-    date: "Hier à 18:20",
+    date: "Hier Ã  18:20",
     cluster: "Cluster GPU-A100-FR",
-    status: "Succès",
+    status: "SuccÃ¨s",
     tone: "success",
     build: "38.6s",
     nodes: "1 860 AST",
@@ -312,11 +312,11 @@ export const historyRuns: HistoryRun[] = [
   {
     project: "Nexus-Commerce v1.0",
     category: "Headless Shop",
-    prompt: "Architecture e-commerce headless haute vélocité avec panier persistant Zustand.",
+    prompt: "Architecture e-commerce headless haute vÃ©locitÃ© avec panier persistant Zustand.",
     stack: ["Next.js 15", "Supabase", "Algolia"],
-    date: "Il y a 3 jours à 11:05",
+    date: "Il y a 3 jours Ã  11:05",
     cluster: "Cluster GPU-A100-EU",
-    status: "Succès",
+    status: "SuccÃ¨s",
     tone: "success",
     build: "52.1s",
     nodes: "2 420 AST",
@@ -325,3 +325,4 @@ export const historyRuns: HistoryRun[] = [
 ];
 
 export const favoriteBoilerplates = dashboardBoilerplates.slice(0, 5);
+

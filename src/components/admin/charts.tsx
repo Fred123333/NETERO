@@ -75,7 +75,7 @@ const axisProps = {
   tickLine: false,
 };
 
-const euro = (value: number) => `${Math.round(value / 1000)}k €`;
+const money = (value: number) => `${Math.round(value / 1000)}k FCFA`;
 const numberFr = (value: number) =>
   value.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
 
@@ -177,9 +177,9 @@ export function MrrChart({
         </defs>
         <CartesianGrid stroke={GRID} strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="label" {...axisProps} dy={6} />
-        <YAxis {...axisProps} tickFormatter={euro} width={44} />
+        <YAxis {...axisProps} tickFormatter={money} width={44} />
         <Tooltip
-          content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} €`} />}
+          content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} FCFA`} />}
           cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Area
@@ -215,14 +215,14 @@ export function RevenueVolumeChart({
         </defs>
         <CartesianGrid stroke={GRID} strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="label" {...axisProps} dy={6} />
-        <YAxis {...axisProps} tickFormatter={euro} width={44} />
+        <YAxis {...axisProps} tickFormatter={money} width={44} />
         <Tooltip
           content={
             <ChartTooltip
               formatter={(value, name) =>
                 name === "Volume licences"
                   ? `${value.toLocaleString("fr-FR")} licences`
-                  : `${value.toLocaleString("fr-FR")} €`
+                  : `${value.toLocaleString("fr-FR")} FCFA`
               }
             />
           }
@@ -372,9 +372,9 @@ export function RevenueProjectionChart({
       <LineChart data={revenueProjectionData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
         <CartesianGrid stroke={GRID} strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="label" {...axisProps} dy={6} />
-        <YAxis {...axisProps} tickFormatter={euro} width={44} />
+        <YAxis {...axisProps} tickFormatter={money} width={44} />
         <Tooltip
-          content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} €`} />}
+          content={<ChartTooltip formatter={(value) => `${value.toLocaleString("fr-FR")} FCFA`} />}
           cursor={{ stroke: "rgba(127,127,127,0.25)" }}
         />
         <Line

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import {
   ArrowLeft,
   ArrowRight,
@@ -76,6 +77,7 @@ export default async function BoilerplateDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { id } = await params;
   const t = createTranslator(await getLang());
   const boilerplate = dashboardBoilerplates.find((b) => b.id === id) ?? dashboardBoilerplates[0];
@@ -212,12 +214,15 @@ export default async function BoilerplateDetailPage({
               </div>
               <div>
                 <p className="mb-1.5 font-label-sm text-[11px] uppercase tracking-wide text-on-surface-variant">
-                  {t("Téléchargement direct")}
+                  {t("Télécharger le ZIP")}
                 </p>
-                <CopyButton
-                  text={`https://github.com/Fred123333/Templates/raw/main/templates/${boilerplate.id}.zip`}
-                  label={t("URL ZIP :")}
-                />
+                <a
+                  href={`/api/boilerplates/${boilerplate.id}/download`}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#FFD700] px-4 py-2.5 font-label-md text-label-md font-semibold text-[#171717] transition-transform hover:bg-[#e9c400] active:scale-95 cursor-pointer"
+                >
+                  <Download size={16} />
+                  {t("Télécharger le ZIP")}
+                </a>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/30 px-2.5 py-1.5 font-body-sm text-[11px] text-on-surface-variant">
