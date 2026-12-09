@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,6 +59,7 @@ export function GeneratorWizard({
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [credits, setCredits] = useState(initialCredits);
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const router = useRouter();
 
   const canGenerate = credits >= COST && prompt.trim().length >= 10 && !!spec && !genLoading;
 
@@ -95,6 +97,7 @@ export function GeneratorWizard({
       setGenerated({ runId: data.runId, files: data.files, creditsRemaining: data.creditsRemaining });
       setCredits(data.creditsRemaining);
       setStep(3);
+      router.refresh();
     } catch (e: any) {
       setError(e.message || "Erreur inattendue.");
     } finally { setGenLoading(false); }
@@ -238,6 +241,7 @@ export function GeneratorWizard({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill tone="success">Terminé</StatusPill>
                   <span className="font-body-sm text-[12px] text-on-surface-variant">{generated.files.length} fichiers générés</span>
+                  <span className="font-body-sm text-[12px] text-on-surface-variant">• {generated.creditsRemaining} crédits restants</span>
                 </div>
                 <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4">
                   <p className="mb-2 font-label-sm text-[11px] font-semibold text-on-surface-variant">Fichiers</p>

@@ -10,7 +10,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="Fil d'Ariane"
-      className="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm mb-space-md flex-wrap"
+      className="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm mb-space-lg flex-wrap"
     >
       <Link
         href="/"

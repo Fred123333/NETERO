@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { buildSpecWithAI, getAuthedContext, normalizeSpec } from "@/lib/ai/builder";
 
 export const maxDuration = 30;

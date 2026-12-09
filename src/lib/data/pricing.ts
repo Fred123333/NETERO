@@ -1,4 +1,4 @@
-﻿export interface Plan {
+export interface Plan {
   id: string;
   name: string;
   price: string;
@@ -14,52 +14,52 @@ export const plans: Plan[] = [
   {
     id: "free",
     name: "Community Free",
-    price: "0 â‚¬",
+    price: "0 €",
     priceSuffix: "/ pour toujours",
     description:
-      "Pour tester la mÃ©canique et construire de petits prototypes personnels.",
+      "Pour tester la mécanique et construire de petits prototypes personnels.",
     features: [
       "3 boilerplates open-source complets",
       "CLI basique de scaffolding local",
       "Documentation technique publique",
-      "AccÃ¨s Ã  la communautÃ© Discord",
+      "Accès à la communauté Discord",
     ],
     cta: "Cloner le starter gratuit",
   },
   {
     id: "monthly",
     name: "Pro Mensuel",
-    price: "29 â‚¬",
+    price: "29 €",
     priceSuffix: "/ mois",
     description:
-      "L'accÃ¨s complet Ã  tous les boilerplates et au gÃ©nÃ©ratFCFA IA, sans engagement.",
+      "L'accès complet à tous les boilerplates et au génératFCFA IA, sans engagement.",
     features: [
-      "AccÃ¨s aux 14 boilerplates actuels",
-      "GÃ©nÃ©ratFCFA d'applications IA illimitÃ©",
+      "Accès aux 14 boilerplates actuels",
+      "GénératFCFA d'applications IA illimité",
       "Modules entreprise (SAML, Stripe Connect)",
-      "Mises Ã  jour continues",
+      "Mises à jour continues",
       "Support Discord prioritaire",
-      "RÃ©siliable Ã  tout moment",
+      "Résiliable à tout moment",
     ],
     cta: "S'abonner au mensuel",
     highlighted: true,
-    ribbon: "FLEXIBLE â€¢ SANS ENGAGEMENT",
+    ribbon: "FLEXIBLE • SANS ENGAGEMENT",
   },
   {
     id: "lifetime",
     name: "Pro All-Access",
-    price: "299 â‚¬",
+    price: "299 €",
     priceSuffix: "/ paiement unique",
     description:
-      "Tout ce dont un indÃ©pendant ou une Ã©quipe a besoin pour dominer son marchÃ©.",
+      "Tout ce dont un indépendant ou une équipe a besoin pour dominer son marché.",
     features: [
-      "AccÃ¨s Ã  l'intÃ©gralitÃ© des 14 boilerplates actuels et Ã  venir",
-      "GÃ©nÃ©ratFCFA d'applications IA illimitÃ© via CLI & Hub web",
+      "Accès à l'intégralité des 14 boilerplates actuels et à venir",
+      "GénératFCFA d'applications IA illimité via CLI & Hub web",
       "Modules entreprise : SAML SSO, Stripe Connect, multi-orgs",
-      "Mises Ã  jour de code garanties Ã  vie (Next.js 16, React 19)",
-      "Canal privÃ© de support dÃ©diÃ© et revues d'architecture",
-      "Licence Ã  vie, paiement unique",
+      "Mises à jour de code garanties à vie (Next.js 16, React 19)",
+      "Canal privé de support dédié et revues d'architecture",
+      "Licence à vie, paiement unique",
     ],
-    cta: "Obtenir l'accÃ¨s Ã  vie",
+    cta: "Obtenir l'accès à vie",
   },
 ];

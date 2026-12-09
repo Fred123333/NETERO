@@ -74,7 +74,7 @@ async function BoilerplateDetail({
   if (!detail) notFound();
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-gutter py-space-lg">
+    <div className="w-full max-w-7xl mx-auto px-gutter pt-space-xl pb-space-lg">
       <Breadcrumb
         items={[
           { label: "Boilerplates", href: "/boilerplates" },
@@ -85,7 +85,7 @@ async function BoilerplateDetail({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
         <div className="lg:col-span-8 flex flex-col gap-space-lg">
           {/* En-tête */}
-          <div className="flex flex-col gap-space-sm">
+          <div className="flex flex-col gap-space-md">
             <div className="flex flex-wrap items-center gap-space-xs">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
                 <Zap size={13} className="text-primary-text" />

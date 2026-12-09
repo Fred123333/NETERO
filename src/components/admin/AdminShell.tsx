@@ -226,17 +226,6 @@ function Topbar({ onOpenMenu, admin }: { onOpenMenu: () => void; admin: AdminIde
         <SearchBox />
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/35 bg-surface-container-low px-2.5 py-1.5 xl:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <span className="text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">API</span>
-            <span className="text-[10px] font-semibold text-on-surface">24 ms</span>
-          </div>
-          <div className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/35 bg-surface-container-low px-2.5 py-1.5 xl:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-            <span className="text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">Cluster</span>
-            <span className="text-[10px] font-semibold text-on-surface">West</span>
-          </div>
-
           <ThemeToggle />
 
           <Link

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PageHeader, StatusPill } from "@/components/dashboard/ui";
 import { GeneratorWizard } from "@/components/dashboard/GeneratorWizard";

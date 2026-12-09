@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { buildSpecWithAI, canUseGenerator, generateProjectFiles, getAuthedContext, normalizeSpec, GENERATION_COST } from "@/lib/ai/builder";
 import { createAdminClient } from "@/lib/supabase/admin";
 

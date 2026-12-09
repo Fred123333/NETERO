@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { boilerplateDetails } from "@/lib/data/boilerplate-details";
 
 const GITHUB_BASE = "https://github.com/Fred123333/Templates/raw/main/templates";

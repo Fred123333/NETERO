@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -40,7 +40,7 @@ export function BoilerplateSidebar({
           <div className="flex items-baseline justify-between">
             <div className="flex items-baseline gap-1">
               <span className="text-headline-lg font-bold text-on-surface">
-                {isFree ? "Gratuit" : `${price}â‚¬`}
+                {isFree ? "Gratuit" : `${price}€`}
               </span>
               {!isFree && (
                 <span className="font-body-sm text-body-sm text-on-surface-variant">
@@ -49,7 +49,7 @@ export function BoilerplateSidebar({
               )}
             </div>
             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm font-semibold">
-              {isFree ? "Open Source" : "AccÃ¨s ImmÃ©diat"}
+              {isFree ? "Open Source" : "Accès Immédiat"}
             </span>
           </div>
           <p className="font-body-sm text-body-sm text-primary-text flex items-center gap-1 font-medium">
@@ -76,7 +76,7 @@ export function BoilerplateSidebar({
                 type="button"
               >
                 <span className="font-label-md text-label-md font-bold">Licence Solo</span>
-                <span className="font-label-sm text-[11px]">{priceSolo}â‚¬ â€¢ 1 Projet</span>
+                <span className="font-label-sm text-[11px]">{priceSolo}€ • 1 Projet</span>
               </button>
               <button
                 onClick={() => setLicense("agency")}
@@ -87,8 +87,8 @@ export function BoilerplateSidebar({
                 }`}
                 type="button"
               >
-                <span className="font-label-md text-label-md font-bold">Agence & Ã‰quipe</span>
-                <span className="font-label-sm text-[11px]">{priceAgency}â‚¬ â€¢ IllimitÃ©</span>
+                <span className="font-label-md text-label-md font-bold">Agence & Équipe</span>
+                <span className="font-label-sm text-[11px]">{priceAgency}€ • Illimité</span>
               </button>
             </div>
           </div>
@@ -99,7 +99,7 @@ export function BoilerplateSidebar({
           className="w-full py-space-sm px-space-md rounded-lg bg-[#FFD700] hover:bg-[#e9c400] text-[#171717] font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98]"
         >
           <Download size={20} />
-          <span>{isFree ? "TÇ¸lÇ¸charger le boilerplate" : "DÇ¸bloquer le Boilerplate"}</span>
+          <span>{isFree ? "Télécharger le boilerplate" : "Débloquer le Boilerplate"}</span>
         </a>
 
         <Link
@@ -107,7 +107,7 @@ export function BoilerplateSidebar({
           className="w-full py-2.5 px-space-md rounded-lg border border-outline-variant/40 bg-surface-container text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 transition-colors hover:bg-surface-container-high"
         >
           <Eye size={18} />
-          <span>Voir l&apos;aperÃ§u des boilerplates</span>
+          <span>Voir l&apos;aperçu des boilerplates</span>
         </Link>
 
         <CopyButton text={cliCommand} label="Installer via la CLI :" />
@@ -118,9 +118,9 @@ export function BoilerplateSidebar({
           </span>
           {[
             "Code source complet disponible sur GitHub",
-            "Documentation pas Ã  pas pour dÃ©marrer",
-            "Mises Ã  jour gratuites du template",
-            "Personnalisation illimitÃ©e pour vos projets",
+            "Documentation pas à pas pour démarrer",
+            "Mises à jour gratuites du template",
+            "Personnalisation illimitée pour vos projets",
           ].map((t) => (
             <div
               key={t}
@@ -140,8 +140,8 @@ export function BoilerplateSidebar({
             </span>
             <span className="font-body-sm text-[11px] text-on-surface-variant">
               {isFree
-                ? "TÃ©lÃ©chargez, modifiez et dÃ©ployez sans restriction."
-                : "Satisfait ou intÃ©gralement remboursÃ© sans justification."}
+                ? "Téléchargez, modifiez et déployez sans restriction."
+                : "Satisfait ou intégralement remboursé sans justification."}
             </span>
           </div>
         </div>
@@ -150,10 +150,10 @@ export function BoilerplateSidebar({
       <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs border border-outline-variant/20">
         <div className="flex items-center gap-2 text-on-surface font-label-md text-label-md font-semibold">
           <Server size={18} className="text-primary-text" />
-          DÃ©ploiement en 1 Clic
+          Déploiement en 1 Clic
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant">
-          Compatible sans configuration supplÃ©mentaire avec Vercel, Coolify, Docker et Supabase Cloud.
+          Compatible sans configuration supplémentaire avec Vercel, Coolify, Docker et Supabase Cloud.
         </p>
       </div>
     </aside>

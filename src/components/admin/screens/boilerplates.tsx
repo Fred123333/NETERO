@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import type { BoilerplateJob, getBoilerplatesData } from "@/lib/data/platform";
 import type { AdminBoilerplate } from "@/lib/data/admin";
 import type { AdminActionState } from "@/app/admin/actions";
-import { publishBoilerplateJob, saveBoilerplate } from "@/app/admin/actions";
+import { deleteBoilerplate, publishBoilerplateJob, saveBoilerplate } from "@/app/admin/actions";
 import { AdminKpiIcon } from "@/components/admin/icons";
 import { ClonesBarChart } from "@/components/admin/charts";
 import {
@@ -59,7 +59,7 @@ type ForgeEvent =
 
 const forgeStageLabels: Record<string, string> = {
   queued: "En file d'attente…",
-  planning: "Analyse de la spec et planification…",
+  planning: "Analyse de la spécification et planification…",
   generating: "Génération des fichiers…",
   validating: "Validation des fichiers…",
   packaging: "Compression ZIP et stockage…",
@@ -77,11 +77,13 @@ function RowMenu({
   item,
   onEdit,
   onTogglePublish,
+  onDelete,
   pending,
 }: {
   item: AdminBoilerplate;
   onEdit: () => void;
   onTogglePublish: () => void;
+  onDelete: () => void;
   pending: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -118,6 +120,14 @@ function RowMenu({
             className="block w-full px-3 py-1.5 text-left text-[11px] text-on-surface hover:bg-surface-container-high disabled:opacity-50"
           >
             {item.status === "Publié" ? "Dépublier" : "Publier"}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => { onDelete(); setOpen(false); }}
+            className="block w-full px-3 py-1.5 text-left text-[11px] text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+          >
+            Supprimer
           </button>
         </div>
       )}
@@ -215,6 +225,19 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
     formData.set("thumbnail", item.thumbnail);
     startTransition(async () => {
       const result = await saveBoilerplate(initialState, formData);
+      if (result.ok) {
+        toast.success(result.message);
+        router.refresh();
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  function deleteItem(item: AdminBoilerplate) {
+    if (!confirm(`Supprimer « ${item.title} » du catalogue ? Cette action est définitive.`)) return;
+    startTransition(async () => {
+      const result = await deleteBoilerplate(item.id);
       if (result.ok) {
         toast.success(result.message);
         router.refresh();
@@ -466,6 +489,7 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
                       item={item}
                       onEdit={() => openEditor(item)}
                       onTogglePublish={() => togglePublish(item)}
+                      onDelete={() => deleteItem(item)}
                       pending={isPending}
                     />
                   </AdminTd>
@@ -491,7 +515,7 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
       <AdminPanel>
         <AdminPanelHeader
           title="Boilerplate Forge (IA)"
-          description="Génère un starter SaaS à partir d'une spec, puis publie-le en brouillon."
+          description="Génère un starter SaaS à partir d'une spécification, puis le publie en brouillon."
           action={<AdminBadge tone="info">{jobs.length} job(s)</AdminBadge>}
         />
         <div className="space-y-2 px-4 pb-4">
@@ -509,7 +533,7 @@ export function AdminBoilerplatesScreen({ data, jobs }: { data: BoilerplatesData
                     <a href={`/api/admin/boilerplate-jobs/${job.id}/download`} className="text-[10px] font-semibold text-primary-text hover:underline">ZIP</a>
                   )}
                   {job.status === "done" && (
-                    <AdminButton size="sm" onClick={() => publishJob(job.id)} disabled={isPending}>Publier brouillon</AdminButton>
+                    <AdminButton size="sm" onClick={() => publishJob(job.id)} disabled={isPending}>Publier en brouillon</AdminButton>
                   )}
                   <AdminButton size="sm" variant="danger" onClick={() => deleteJob(job.id)} disabled={isPending}>Supprimer</AdminButton>
                 </div>

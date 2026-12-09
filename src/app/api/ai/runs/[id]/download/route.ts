@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getAuthedContext, safeFileList } from "@/lib/ai/builder";
 import { createZip } from "@/lib/zip";
 

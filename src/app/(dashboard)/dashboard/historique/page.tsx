@@ -68,7 +68,7 @@ function RunRow({ run, t }: { run: UserRun; t: Translator }) {
           </span>
           <span className="inline-flex items-center gap-1">
             <Zap size={11} className="text-primary-text" />
-            {run.credits} {t("crǸdits")}
+            {run.credits} {t("crédits")}
           </span>
           <span className="inline-flex items-center gap-1">
             <Terminal size={11} />

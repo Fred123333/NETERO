@@ -1,4 +1,4 @@
-﻿export function createZip(files: Array<{ path: string; content: string }>): Buffer {
+export function createZip(files: Array<{ path: string; content: string }>): Buffer {
   const encoder = new TextEncoder();
   const localParts: Buffer[] = [];
   const centralParts: Buffer[] = [];

@@ -1,4 +1,4 @@
-﻿export interface TemplateTag {
+export interface TemplateTag {
   icon: string;
   label: string;
 }
@@ -25,7 +25,7 @@ export const templates: Template[] = [
   {
     name: "BookShelf",
     description:
-      "Votre bibliothÃ¨que numÃ©rique Des e-books de qualitÃ©, accessibles instantanÃ©ment. Lecture simplifiÃ©e, contenu exceptionnel.",
+      "Votre bibliothèque numérique Des e-books de qualité, accessibles instantanément. Lecture simplifiée, contenu exceptionnel.",
     tags: [
       { icon: "code", label: "NextJs" },
       { icon: "style", label: "Tailwind CSS" },
@@ -41,13 +41,13 @@ export const templates: Template[] = [
     categoryLabel: "E-commerce",
     rating: 4.9,
     reviews: 248,
-    price: "149â‚¬",
+    price: "149€",
     priceLabel: "Licence",
   },
   {
-    name: "StratÃ©gie RÃ©seaux Sociaux",
+    name: "Stratégie Réseaux Sociaux",
     description:
-      "Campagne complÃ¨te de gestion et crÃ©ation de contenu pour une marque de luxe, augmentant l'engagement de 300%.",
+      "Campagne complète de gestion et création de contenu pour une marque de luxe, augmentant l'engagement de 300%.",
     tags: [
       { icon: "share", label: "Social Media" },
       { icon: "file-text", label: "Content" },
@@ -63,13 +63,13 @@ export const templates: Template[] = [
     categoryLabel: "Marketing Digital",
     rating: 4.7,
     reviews: 96,
-    price: "0â‚¬",
+    price: "0€",
     priceLabel: "Free",
   },
   {
     name: "SynergERP",
     description:
-      "SystÃ¨me de gestion intÃ©grÃ© pour une PME avec automatisation des processus clÃ©s et reporting en temps rÃ©el.",
+      "Système de gestion intégré pour une PME avec automatisation des processus clés et reporting en temps réel.",
     tags: [
       { icon: "layers", label: "ERP" },
       { icon: "settings", label: "Automation" },
@@ -83,27 +83,27 @@ export const templates: Template[] = [
     categoryLabel: "Automatisation",
     rating: 4.8,
     reviews: 112,
-    price: "199â‚¬",
+    price: "199€",
     priceLabel: "Licence",
   },
   {
     name: "Application Mobile",
     description:
-      "Application mobile native pour la gestion de services Ã  domicile avec gÃ©olocalisation et paiement intÃ©grÃ©.",
+      "Application mobile native pour la gestion de services à domicile avec géolocalisation et paiement intégré.",
     tags: [
       { icon: "smartphone", label: "React Native" },
       { icon: "mobile", label: "Mobile" },
       { icon: "map-pin", label: "GPS" },
     ],
     image: "/images/4.jpg",
-    category: "DÃ©veloppement",
+    category: "Développement",
     popular: false,
     slug: "application-mobile",
     demoUrl: "#",
-    categoryLabel: "DÃ©veloppement",
+    categoryLabel: "Développement",
     rating: 4.6,
     reviews: 78,
-    price: "249â‚¬",
+    price: "249€",
     priceLabel: "Licence",
   },
   {
@@ -123,13 +123,13 @@ export const templates: Template[] = [
     categoryLabel: "Web Design",
     rating: 4.9,
     reviews: 201,
-    price: "129â‚¬",
+    price: "129€",
     priceLabel: "Licence",
   },
   {
     name: "Lukia",
     description:
-      "Chatbot intelligent pour le service client avec traitement du langage naturel et intÃ©gration CRM.",
+      "Chatbot intelligent pour le service client avec traitement du langage naturel et intégration CRM.",
     tags: [
       { icon: "bot", label: "AI" },
       { icon: "message-square", label: "NLP" },
@@ -145,13 +145,13 @@ export const templates: Template[] = [
     categoryLabel: "IA",
     rating: 5.0,
     reviews: 319,
-    price: "179â‚¬",
+    price: "179€",
     priceLabel: "Licence",
   },
   {
     name: "Marketplace B2B",
     description:
-      "Plateforme de mise en relation entre fournisseurs et acheteurs avec systÃ¨me de notation et paiement sÃ©curisÃ©.",
+      "Plateforme de mise en relation entre fournisseurs et acheteurs avec système de notation et paiement sécurisé.",
     tags: [
       { icon: "store", label: "Marketplace" },
       { icon: "briefcase", label: "B2B" },
@@ -167,13 +167,13 @@ export const templates: Template[] = [
     categoryLabel: "E-commerce",
     rating: 4.8,
     reviews: 143,
-    price: "199â‚¬",
+    price: "199€",
     priceLabel: "Licence",
   },
   {
     name: "Campagne SEO",
     description:
-      "Optimisation complÃ¨te du rÃ©fÃ©rencement naturel pour un site e-commerce, augmentant le trafic de 250%.",
+      "Optimisation complète du référencement naturel pour un site e-commerce, augmentant le trafic de 250%.",
     tags: [
       { icon: "search", label: "SEO" },
       { icon: "bar-chart", label: "Analytics" },
@@ -187,13 +187,13 @@ export const templates: Template[] = [
     categoryLabel: "Marketing Digital",
     rating: 4.7,
     reviews: 88,
-    price: "0â‚¬",
+    price: "0€",
     priceLabel: "Free",
   },
   {
-    name: "SystÃ¨me CRM",
+    name: "Système CRM",
     description:
-      "Solution CRM personnalisÃ©e pour la gestion de la relation client avec automatisation des ventes.",
+      "Solution CRM personnalisée pour la gestion de la relation client avec automatisation des ventes.",
     tags: [
       { icon: "users", label: "CRM" },
       { icon: "trending-up", label: "Sales" },
@@ -209,7 +209,7 @@ export const templates: Template[] = [
     categoryLabel: "Automatisation",
     rating: 4.9,
     reviews: 167,
-    price: "299â‚¬",
+    price: "299€",
     priceLabel: "Licence",
   },
 ];
